@@ -24,7 +24,6 @@ export type ChatModel = {
 };
 
 export const chatModels: ChatModel[] = [
-  
   {
     description: "DEVELOPER: Default option",
     gatewayOrder: [],
