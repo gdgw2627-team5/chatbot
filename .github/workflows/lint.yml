@@ -14,7 +14,9 @@ jobs:
         uses: pnpm/setup@v3
         with:
           runtime: node@${{ matrix.node-version }}
+          working-directory: web
           cache: true
           require-lockfile: true
       - name: Run check
         run: pnpm check
+        working-directory: web
