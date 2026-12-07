@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  MessageSquareIcon,
-  PanelLeftIcon,
-  PenSquareIcon,
-  TrashIcon,
-} from "lucide-react";
+import { PanelLeftIcon, PenSquareIcon, TrashIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "next-auth";
@@ -90,11 +86,18 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               <div className="group/logo relative flex items-center justify-center">
                 <SidebarMenuButton
                   asChild
-                  className="size-8 !px-0 items-center justify-center group-data-[collapsible=icon]:group-hover/logo:opacity-0"
-                  tooltip="Chatbot"
+                  className="h-8 w-auto !px-2 items-center justify-center group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!px-0 group-data-[collapsible=icon]:group-hover/logo:opacity-0"
+                  tooltip="Waseda Answers"
                 >
                   <Link href="/" onClick={closeMobile}>
-                    <MessageSquareIcon className="size-4 text-sidebar-foreground/50" />
+                    <Image
+                      alt="Waseda Answers"
+                      className="h-5 w-auto group-data-[collapsible=icon]:w-5 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
+                      height={215}
+                      priority
+                      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/logo-dummy.png`}
+                      width={1132}
+                    />
                   </Link>
                 </SidebarMenuButton>
                 <Tooltip>
