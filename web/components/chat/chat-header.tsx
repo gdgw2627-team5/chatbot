@@ -6,7 +6,7 @@ import { memo } from "react";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { VercelIcon } from "./icons";
-import { VisibilitySelector, type VisibilityType } from "./visibility-selector";
+import { type VisibilityType } from "./visibility-selector";
 
 function PureChatHeader({
   chatId,
@@ -43,13 +43,6 @@ function PureChatHeader({
         <VercelIcon size={14} />
       </Link>
 
-      {!isReadonly && (
-        <VisibilitySelector
-          chatId={chatId}
-          selectedVisibilityType={selectedVisibilityType}
-        />
-      )}
-
       <Button
         asChild
         className="hidden rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 md:ml-auto md:flex"
@@ -71,6 +64,6 @@ export const ChatHeader = memo(
   PureChatHeader,
   (prevProps, nextProps) =>
     prevProps.chatId === nextProps.chatId &&
-    prevProps.selectedVisibilityType === nextProps.selectedVisibilityType &&
+    prevProps.selectedVisibilityType === "private" &&
     prevProps.isReadonly === nextProps.isReadonly
 );
