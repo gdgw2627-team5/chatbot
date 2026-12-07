@@ -1,4 +1,4 @@
-export const DEFAULT_CHAT_MODEL = "moonshotai/kimi-k2.5";
+export const DEFAULT_CHAT_MODEL = "google/gemini-3.5-flash-lite";
 
 export const titleModel = {
   description: "Fast model for title generation",
