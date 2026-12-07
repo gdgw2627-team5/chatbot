@@ -48,7 +48,9 @@ export default function Page() {
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Hello there!</h1>
-      <p className="text-sm text-muted-foreground pb-8">Create an account to get the most out of Waseda ANSWERS.</p>
+      <p className="text-sm text-muted-foreground pb-8">
+        Create an account to get the most out of Waseda ANSWERS.
+      </p>
       <AuthForm action={handleSubmit} defaultEmail={email}>
         <SubmitButton isSuccessful={isSuccessful}>Sign up</SubmitButton>
         <p className="text-center text-[13px] text-muted-foreground">

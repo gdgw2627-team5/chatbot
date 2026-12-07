@@ -162,7 +162,8 @@ export function AppSidebar({ user }: { user: User | undefined }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete all chats?</AlertDialogTitle>
             <AlertDialogDescription>
-              All your chats will be permanently deleted from our servers. You won't be able to undo this action.
+              All your chats will be permanently deleted from our servers. You
+              won't be able to undo this action.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

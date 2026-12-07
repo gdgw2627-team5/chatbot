@@ -9,13 +9,15 @@ test.describe("Authentication Pages", () => {
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Create an account" })
+    ).toBeVisible();
   });
 
   test("register page renders correctly", async ({ page }) => {
     await page.goto("/register");
     await expect(
-      page.getByRole("heading", { name: "Create account" })
+      page.getByRole("heading", { name: "Hello there!" })
     ).toBeVisible();
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
@@ -25,7 +27,7 @@ test.describe("Authentication Pages", () => {
 
   test("can navigate from login to register", async ({ page }) => {
     await page.goto("/login");
-    await page.getByRole("link", { name: "Sign up" }).click();
+    await page.getByRole("link", { name: "Create an account" }).click();
     await expect(page).toHaveURL("/register");
   });
 
