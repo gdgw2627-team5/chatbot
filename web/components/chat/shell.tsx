@@ -119,11 +119,7 @@ export function ChatShell() {
             isArtifactVisible ? "w-[40%]" : "w-full"
           )}
         >
-          <ChatHeader
-            chatId={chatId}
-            isReadonly={isReadonly}
-            selectedVisibilityType={visibilityType}
-          />
+          <ChatHeader />
 
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-tl-[12px] md:border-t md:border-l md:border-border/40">
             <Messages
@@ -141,7 +137,7 @@ export function ChatShell() {
               votes={votes}
             />
 
-            <div className="sticky bottom-0 z-1 mx-auto flex w-full max-w-4xl gap-2 border-t-0 bg-background px-2 pb-3 md:px-4 md:pb-4">
+            <div className="sticky bottom-0 z-1 mx-auto flex w-full max-w-4xl gap-2 border-t-0 bg-background px-2 md:px-4 md:pb-3">
               {!isReadonly && (
                 <MultimodalInput
                   attachments={attachments}
@@ -164,6 +160,10 @@ export function ChatShell() {
                   stop={stop}
                 />
               )}
+            </div>
+            <div className="pb-4 text-center text-muted-foreground/80 text-sm">
+              Waseda ANSWERS is AI and can make mistakes. Always verify
+              important information.
             </div>
           </div>
         </div>

@@ -1,4 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { chatModels, DEFAULT_CHAT_MODEL } from "../../lib/ai/models";
+
+// Read names from the real model list so the tests do not drift when it changes.
+const [, searchableModel, secondModel] = chatModels;
+const defaultModel = chatModels.find((m) => m.id === DEFAULT_CHAT_MODEL);
+if (!defaultModel) {
+  throw new Error("DEFAULT_CHAT_MODEL must be one of chatModels");
+}
 
 test.describe("Model Selector", () => {
   test.beforeEach(async ({ page }) => {
@@ -8,6 +16,12 @@ test.describe("Model Selector", () => {
   test("displays a model button", async ({ page }) => {
     const modelButton = page.getByTestId("model-selector");
     await expect(modelButton).toBeVisible();
+  });
+
+  test("starts on the default model", async ({ page }) => {
+    await expect(page.getByTestId("model-selector")).toContainText(
+      defaultModel.name
+    );
   });
 
   test("opens model selector popover on click", async ({ page }) => {
@@ -22,10 +36,10 @@ test.describe("Model Selector", () => {
     await modelButton.click();
 
     const searchInput = page.getByPlaceholder("Search models...");
-    await searchInput.fill("DeepSeek");
+    await searchInput.fill(searchableModel.name);
 
     await expect(
-      page.getByRole("option", { name: /DeepSeek V3\.2/ })
+      page.getByRole("option", { name: searchableModel.name })
     ).toBeVisible();
   });
 
@@ -47,10 +61,10 @@ test.describe("Model Selector", () => {
     const availableModels = page.getByRole("group", { name: "Available" });
     await expect(availableModels).toBeVisible();
     await expect(
-      availableModels.getByRole("option", { name: /DeepSeek V3\.2/ })
+      availableModels.getByRole("option", { name: searchableModel.name })
     ).toBeVisible();
     await expect(
-      availableModels.getByRole("option", { name: /Kimi K2\.5/ })
+      availableModels.getByRole("option", { name: secondModel.name })
     ).toBeVisible();
   });
 
@@ -58,9 +72,9 @@ test.describe("Model Selector", () => {
     const modelButton = page.getByTestId("model-selector");
     await modelButton.click();
 
-    await page.getByRole("option", { name: /DeepSeek V3\.2/ }).click();
+    await page.getByRole("option", { name: searchableModel.name }).click();
 
     await expect(page.getByPlaceholder("Search models...")).not.toBeVisible();
-    await expect(modelButton).toContainText("DeepSeek V3.2");
+    await expect(modelButton).toContainText(searchableModel.name);
   });
 });
