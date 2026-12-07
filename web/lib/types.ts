@@ -61,3 +61,6 @@ export type Attachment = {
   url: string;
   contentType: string;
 };
+
+// Chats are always private. The type stays so existing props and DB types keep working.
+export type VisibilityType = "private" | "public";
