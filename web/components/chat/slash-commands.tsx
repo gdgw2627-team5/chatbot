@@ -47,7 +47,7 @@ export const slashCommands: SlashCommand[] = [
   },
   {
     action: "theme",
-    description: "Toggle dark/light mode",
+    description: "Switch between Light and Dark mode",
     icon: <PaletteIcon className="size-3.5" />,
     name: "theme",
   },
