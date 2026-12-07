@@ -225,7 +225,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     <>
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70">
-          History
+          Recent chats
         </SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>

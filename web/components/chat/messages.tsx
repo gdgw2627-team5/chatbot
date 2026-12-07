@@ -127,6 +127,7 @@ function PureMessages({
         <ArrowDownIcon className="size-3 text-muted-foreground" />
       </button>
     </div>
+
   );
 }
 
