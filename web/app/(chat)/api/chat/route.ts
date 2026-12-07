@@ -78,8 +78,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { id, message, messages, selectedChatModel, selectedVisibilityType } =
-      requestBody;
+    const { id, message, messages, selectedChatModel } = requestBody;
 
     const [botIdResult, session] = await Promise.all([
       checkBotId().catch(() => null),
@@ -127,7 +126,8 @@ export async function POST(request: Request) {
         id,
         title: "New chat",
         userId: session.user.id,
-        visibility: selectedVisibilityType,
+        // Chats are always private. Never trust a client-supplied value.
+        visibility: "private",
       });
       titlePromise = generateTitleFromUserMessage({ message });
     }

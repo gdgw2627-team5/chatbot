@@ -44,6 +44,10 @@ export async function updateChatVisibility({
   chatId: string;
   visibility: VisibilityType;
 }) {
+  if (visibility !== "private") {
+    throw new Error("Chats cannot be made public");
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");

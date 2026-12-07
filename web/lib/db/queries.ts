@@ -505,7 +505,7 @@ export async function updateChatVisibilityById({
   visibility,
 }: {
   chatId: string;
-  visibility: "private" | "public";
+  visibility: "private";
 }) {
   try {
     return await db.update(chat).set({ visibility }).where(eq(chat.id, chatId));
