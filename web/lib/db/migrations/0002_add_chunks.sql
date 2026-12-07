@@ -14,7 +14,9 @@ CREATE TABLE "chunks" (
 	"source_updated_at" timestamp,
 	"source_url" text NOT NULL,
 	"title" text NOT NULL,
-	CONSTRAINT "chunks_content_hash_unique" UNIQUE("content_hash")
+	CONSTRAINT "chunks_content_hash_unique" UNIQUE("content_hash"),
+	CONSTRAINT "chunks_language_check" CHECK ("chunks"."language" in ('ja', 'en', 'zh', 'ko')),
+	CONSTRAINT "chunks_license_tag_check" CHECK ("chunks"."license_tag" in ('government_standard_terms', 'free_reprint', 'link_only'))
 );
 --> statement-breakpoint
 CREATE INDEX "chunks_content_trgm_idx" ON "chunks" USING gin ("content" gin_trgm_ops);--> statement-breakpoint

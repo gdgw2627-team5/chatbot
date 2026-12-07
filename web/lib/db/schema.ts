@@ -1,6 +1,7 @@
-import type { InferSelectModel } from "drizzle-orm";
+import { type InferSelectModel, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   foreignKey,
   index,
   integer,
@@ -168,6 +169,14 @@ export const chunk = pgTable(
     embeddingIdx: index("chunks_embedding_idx").using(
       "hnsw",
       table.embedding.op("vector_cosine_ops")
+    ),
+    languageCheck: check(
+      "chunks_language_check",
+      sql`${table.language} in ('ja', 'en', 'zh', 'ko')`
+    ),
+    licenseTagCheck: check(
+      "chunks_license_tag_check",
+      sql`${table.licenseTag} in ('government_standard_terms', 'free_reprint', 'link_only')`
     ),
   })
 );

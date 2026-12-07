@@ -1,5 +1,5 @@
 {
-  "id": "56698df4-befe-492a-85cb-2d271453e152",
+  "id": "0a9214a4-6fc6-48f9-9290-f0098fad4707",
   "prevId": "c78ac2bd-5f0c-4fef-9a8b-5715eee9bb2e",
   "version": "7",
   "dialect": "postgresql",
@@ -176,7 +176,16 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "chunks_language_check": {
+          "name": "chunks_language_check",
+          "value": "\"chunks\".\"language\" in ('ja', 'en', 'zh', 'ko')"
+        },
+        "chunks_license_tag_check": {
+          "name": "chunks_license_tag_check",
+          "value": "\"chunks\".\"license_tag\" in ('government_standard_terms', 'free_reprint', 'link_only')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.Document": {
