@@ -7,10 +7,11 @@ from datetime import date
 from enum import Enum, auto
 from pathlib import Path
 
-import config
 import psycopg
-import store
 import yaml
+
+import config
+import store
 from chunker import ChunkSettings, chunk_blocks, estimate_tokens
 from embedder import embed
 from extract import extract

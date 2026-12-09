@@ -4,8 +4,9 @@ from contextlib import contextmanager
 from datetime import date
 
 import psycopg
-from models import Chunk, IngestError, Source
 from psycopg.conninfo import conninfo_to_dict
+
+from models import Chunk, IngestError, Source
 
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 

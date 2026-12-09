@@ -13,6 +13,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+To work on the code, install `requirements-dev.txt` instead. It adds ruff, pinned
+because its default rules change between versions. Lint settings are in
+`pyproject.toml`.
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check .
+```
+
 ## Try it on the dummy pages
 
 `sources.yaml` lists made-up pages in `testdata/`. Serve them in one terminal:

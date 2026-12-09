@@ -3,9 +3,10 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import config
 import soupsieve
 import yaml
+
+import config
 from models import Source
 from store import LOOPBACK
 
