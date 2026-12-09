@@ -1,0 +1,94 @@
+# Official pages. Not used unless passed with --sources, and not yet ingested.
+# The URLs answered HTTP 200 on 2026-12-07; extraction has not been run on them.
+#
+# Before the first real run:
+#   - check each page with --dry-run --show-chunks
+#   - choose the User-Agent (INGEST_USER_AGENT)
+#   - decide about Shinjuku (see below)
+
+sources:
+  # Immigration Services Agency. The site applies the Public Data License 1.0
+  # (successor to the government standard terms): cite the page URL, and say so
+  # when text has been summarised or translated.
+  - url: https://www.moj.go.jp/isa/applications/procedures/16-3.html
+    title: 在留期間更新許可申請
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  # Only for permanent residents and a few others, not most students.
+  - url: https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00011.html
+    title: 在留カードの有効期間の更新申請
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  # Online fees differ from the counter fees on the pages above and below.
+  - url: https://www.moj.go.jp/isa/11_00107.html
+    title: オンライン申請における手数料額及び手数料納付方法について
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  - url: https://www.moj.go.jp/isa/immigration/procedures/16-5.html
+    title: 再入国許可申請
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  - url: https://www.moj.go.jp/isa/immigration/procedures/minashisainyukoku_00001.html
+    title: みなし再入国許可
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  - url: https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html
+    title: 「留学」の在留資格に係る資格外活動許可について
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  - url: https://www.moj.go.jp/isa/applications/procedures/16-8.html
+    title: 資格外活動許可申請
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  # Japan Pension Service: free to link and reprint unless a page says otherwise.
+  - url: https://www.nenkin.go.jp/service/kokunen/menjo/20150514.html
+    title: 国民年金保険料の学生納付特例制度
+    language: ja
+    license_tag: free_reprint
+    selector: main article
+
+  - url: https://www.nenkin.go.jp/international/english/japanese-system/nationalpension/np_exemption.html
+    title: Exemption of National Pension Contributions
+    language: en
+    license_tag: free_reprint
+    selector: main article
+
+  # Shinjuku City: ON HOLD. Its terms (https://www.city.shinjuku.lg.jp/kusei/about.html)
+  # prohibit reuse and reprinting without permission, beyond private use and
+  # quotation. Storing and embedding the text may fall under that, even with
+  # link_only. Ask the ward, or decide as a team, before uncommenting.
+  #
+  # - url: https://www.city.shinjuku.lg.jp/todokede/koseki03_000003_f.html
+  #   title: 転入届（新宿区外から引越ししてきたとき）
+  #   language: ja
+  #   license_tag: link_only
+  #   selector: "#primaryIn01"
+  #   exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
+  #
+  # - url: https://www.city.shinjuku.lg.jp/hoken/file02_02_00001.html
+  #   title: 国民健康保険の届出について
+  #   language: ja
+  #   license_tag: link_only
+  #   selector: "#primaryIn01"
+  #   exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
+  #
+  # - url: https://www.city.shinjuku.lg.jp/kenkou/hoken01_002065_00002.html
+  #   title: 国保とは
+  #   language: ja
+  #   license_tag: link_only
+  #   selector: "#primaryIn01"
+  #   exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
