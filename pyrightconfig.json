@@ -1,0 +1,5 @@
+{
+  "include": ["ingest"],
+  "exclude": ["**/.venv", "**/__pycache__"],
+  "executionEnvironments": [{ "root": "ingest" }]
+}

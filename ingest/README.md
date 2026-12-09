@@ -13,13 +13,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-To work on the code, install `requirements-dev.txt` instead. It adds ruff, pinned
-because its default rules change between versions. Lint settings are in
+To work on the code, install `requirements-dev.txt` instead. It adds pytest and ruff,
+pinned because ruff's default rules change between versions. Settings are in
 `pyproject.toml`.
 
 ```bash
 pip install -r requirements-dev.txt
-ruff check . && ruff format --check .
+ruff check . && ruff format --check . && pytest
 ```
 
 ## Try it on the dummy pages

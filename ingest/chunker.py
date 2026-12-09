@@ -22,6 +22,13 @@ class ChunkSettings:
     max_tokens: int
     overlap_tokens: int
 
+    def __post_init__(self):
+        # A smaller maximum leaves no room for text, and _hard_split never ends.
+        if self.max_tokens <= _HEADER_SPACE:
+            raise ValueError(f"max_tokens must be more than {_HEADER_SPACE}")
+        if not 0 <= self.overlap_tokens < self.max_tokens:
+            raise ValueError("overlap_tokens must be at least 0 and below max_tokens")
+
 
 @dataclass(frozen=True)
 class _Unit:
