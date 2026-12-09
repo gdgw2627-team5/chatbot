@@ -1,0 +1,99 @@
+# Ingestion
+
+Fetches source pages, splits their main text into chunks, embeds the chunks and
+stores them in the `chunks` table (defined in `web/lib/db/schema.ts`).
+
+## Setup
+
+Requires Python 3.12 or newer. Run the following commands from `ingest/`:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Try it on the dummy pages
+
+`sources.yaml` lists made-up pages in `testdata/`. Serve them in one terminal:
+
+```bash
+python -m http.server 8765 --bind 127.0.0.1 --directory testdata
+```
+
+Then, in another. The first command fetches and chunks only; the second also
+prints the chunk text.
+
+```bash
+python ingest.py --dry-run
+python ingest.py --dry-run --show-chunks
+```
+
+A dry run needs no API key and no database. One page, under `blocked/`, is
+disallowed by `testdata/robots.txt` and should be reported as skipped.
+
+## A real run
+
+Without `--dry-run` the script embeds and writes. It needs `AI_GATEWAY_API_KEY`
+and `POSTGRES_URL`, taken from the environment or else from `web/.env.local`.
+The database must already have the migrations.
+
+The database in `web/.env.local` is shared by the team, so the script refuses to
+write to any database that is not on your machine unless you say so. Dummy
+sources are refused there even with the flag.
+
+To try the whole pipeline locally (this does call the embedding API):
+
+```bash
+docker run -d --name chunks-db -e POSTGRES_PASSWORD=local \
+  -p 127.0.0.1:54329:5432 pgvector/pgvector:pg18
+until docker exec chunks-db pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+cat ../web/lib/db/migrations/*.sql |
+  docker exec -i chunks-db psql -U postgres -v ON_ERROR_STOP=1
+POSTGRES_URL=postgresql://postgres:local@127.0.0.1:54329/postgres python ingest.py
+docker rm -f chunks-db
+```
+
+To ingest the official pages into the shared database, once the team agrees:
+
+```bash
+python ingest.py --sources sources.official.yaml --dry-run --show-chunks
+python ingest.py --sources sources.official.yaml --allow-remote-db
+```
+
+Read the notes at the top of `sources.official.yaml` first.
+
+## Sources file
+
+| Field         | Required | Meaning                                                     |
+| ------------- | -------- | ----------------------------------------------------------- |
+| `url`         | yes      | Page to fetch (HTML only)                                    |
+| `title`       | yes      | Shown with answers and repeated at the top of every chunk   |
+| `language`    | yes      | `ja`, `en`, `zh` or `ko`                                    |
+| `license_tag` | yes      | `government_standard_terms`, `free_reprint` or `link_only`  |
+| `selector`    | no       | CSS selector for the main text (default `main`)             |
+| `exclude`     | no       | CSS selectors to remove from inside it                      |
+
+## How it behaves
+
+- **Politeness:** reads `robots.txt` first and on every redirect, and waits at
+  least 3 seconds between requests. If `robots.txt` cannot be read (other than
+  404 or 410), the site is not fetched. Set `INGEST_USER_AGENT` to identify
+  yourself to site operators.
+- **Extraction:** if the selector matches nothing, the source fails and its
+  existing rows are kept.
+- **Chunks:** aim for 500 to 800 tokens with about 80 of overlap. Counts are
+  estimates (one per Japanese, Chinese or Korean character, one per four
+  characters otherwise). Short pages give one smaller chunk.
+- **Re-running:** unchanged chunks are not embedded again. For each page that
+  was fetched successfully, rows that no longer match are deleted. Removing a
+  page from the sources file does **not** delete its rows.
+- **`source_updated_at`:** filled only when the page shows one unambiguous "last
+  updated" date.
+
+## Settings
+
+`EMBEDDING_MODEL` and `EMBEDDING_DIMENSIONS` default to the values in
+`web/lib/ai/embedding.ts`; change both places together. Chunks are embedded with
+task type `RETRIEVAL_DOCUMENT`, so search queries must be embedded with
+`RETRIEVAL_QUERY` and the same model and dimensions.
