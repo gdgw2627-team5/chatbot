@@ -1,19 +1,18 @@
 // Checks that the embedding model returns vectors of the size the database
 // expects. Run from web/: pnpm exec tsx scripts/check-embedding.ts
-import { embed } from "ai";
 import { config } from "dotenv";
-import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL } from "../lib/ai/embedding";
+import {
+  EMBEDDING_DIMENSIONS,
+  EMBEDDING_MODEL,
+  embedQuery,
+} from "../lib/ai/embedding"; // import with relative file path
 
 config({ path: ".env.local", quiet: true });
 
 async function main() {
-  const { embedding } = await embed({
-    model: EMBEDDING_MODEL,
-    providerOptions: {
-      google: { outputDimensionality: EMBEDDING_DIMENSIONS },
-    },
-    value: "図書館の本は、二週間まで借りることができます。",
-  });
+  const embedding = await embedQuery(
+    "図書館の本は、二週間まで借りることができます。"
+  );
 
   console.log("length:", embedding.length);
   console.log("first 3:", embedding.slice(0, 3));
