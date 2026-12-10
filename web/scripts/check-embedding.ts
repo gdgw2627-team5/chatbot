@@ -1,11 +1,7 @@
 // Checks that the embedding model returns vectors of the size the database
 // expects. Run from web/: pnpm exec tsx scripts/check-embedding.ts
 import { config } from "dotenv";
-import {
-  EMBEDDING_DIMENSIONS,
-  EMBEDDING_MODEL,
-  embedQuery,
-} from "../lib/ai/embedding"; // import with relative file path
+import { EMBEDDING_DIMENSIONS, embedQuery } from "../lib/ai/embedding"; // import with relative file path
 
 config({ path: ".env.local", quiet: true });
 

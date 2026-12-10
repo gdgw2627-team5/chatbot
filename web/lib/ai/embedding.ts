@@ -6,13 +6,13 @@ export const EMBEDDING_DIMENSIONS = 768; // should match vector(ts)
 export async function embedQuery(text: string): Promise<number[]> {
   const { embedding } = await embed({
     model: EMBEDDING_MODEL,
-    value: text,
     providerOptions: {
       google: {
         outputDimensionality: EMBEDDING_DIMENSIONS,
         taskType: "RETRIEVAL_QUERY",
       },
     },
+    value: text,
   });
   return embedding;
 }
