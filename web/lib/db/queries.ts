@@ -3,6 +3,7 @@ import "server-only";
 import {
   and,
   asc,
+  cosineDistance,
   count,
   desc,
   eq,
@@ -11,6 +12,7 @@ import {
   inArray,
   lt,
   type SQL,
+  sql,
 } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -21,6 +23,7 @@ import { generateUUID } from "../utils";
 import {
   type Chat,
   chat,
+  chunk,
   type DBMessage,
   document,
   message,
@@ -585,6 +588,37 @@ export async function getStreamIdsByChatId({ chatId }: { chatId: string }) {
       .execute();
 
     return streamIds.map(({ id }) => id);
+  } catch (error) {
+    throw new ChatbotError("bad_request:database", { cause: error });
+  }
+}
+
+export async function searchChunks({
+  limit = 5,
+  minSimilarity = 0.5,
+  queryEmbedding,
+}: {
+  limit?: number;
+  minSimilarity?: number;
+  queryEmbedding: number[];
+}) {
+  const distance = cosineDistance(chunk.embedding, queryEmbedding);
+  const similarity = sql<number>`1 - (${distance})`;
+
+  try {
+    return await db
+      .select({
+        content: chunk.content,
+        licenseTag: chunk.licenseTag,
+        similarity,
+        sourceUpdatedAt: chunk.sourceUpdatedAt,
+        sourceUrl: chunk.sourceUrl,
+        title: chunk.title,
+      })
+      .from(chunk)
+      .where(gt(similarity, minSimilarity))
+      .orderBy(distance) // .desc(similarity)
+      .limit(limit);
   } catch (error) {
     throw new ChatbotError("bad_request:database", { cause: error });
   }
