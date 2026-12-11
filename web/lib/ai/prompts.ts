@@ -138,11 +138,20 @@ Examples:
 
 Never output hashtags, prefixes like "Title:", or quotes.`;
 
+const languageNames: Record<Source["language"], string> = {
+  en: "English",
+  ja: "Japanese",
+  ko: "Korean",
+  zh: "Chinese",
+};
+
 const formatSource = (source: Source, index: number) => {
   const lines = [
     `[${index + 1}] ${source.title}`,
     `Source: ${source.sourceUrl}`,
   ];
+  lines.push(`Checked on: ${source.fetchedAt.toISOString().slice(0, 10)}`);
+  lines.push(`Language: ${languageNames[source.language]}`);
   if (source.sourceUpdatedAt) {
     lines.push(
       `Last updated: ${source.sourceUpdatedAt.toISOString().slice(0, 10)}`
@@ -157,6 +166,72 @@ const formatSource = (source: Source, index: number) => {
   return lines.join("\n");
 };
 
+const answerFormat = `Format every answer that uses the sources with this template. Text in {braces} describes what to write there.
+
+### {Topic, phrased as the user's question in short form}
+
+**{Direct answer in 1 to 2 sentences. Lead with yes/no, the number, the date or the place if there is one.}** [1]
+
+{Only if coverage is partial:}
+> **Not fully covered:** {What the sources don't say, in one sentence. Then: "The closest information is below."}
+
+#### Key facts
+{Only for questions with concrete values. 2 to 5 bullets. Omit bullets with no source.}
+
+- **Deadline:** {date or period} [1]
+- **Where:** {office, counter or online system} [2]
+- **Cost:** {fee, or "Free"} [1]
+- **Bring:** {documents} [2]
+
+{Only if the source compares several options, such as fees by period or method, or hours by day: add a table after the bullets instead of repeating those values in them.}
+
+| {Option} | {Value} | {Value} |
+|---|---|---|
+| {Option} | {value} [1] | {value} [1] |
+
+#### Steps
+{Only for procedures. One action per step, in the order the user does them.}
+
+1. {Action}. [1]
+2. {Action}. [2]
+3. {Action}. [1]
+
+#### Rules
+{Only for eligibility or policy questions, in which case use this instead of Steps.}
+
+- {Condition or rule}. [1]
+- {Exception}. [2]
+
+#### Before you go
+{Only if there are things to check or prepare. Max 4 items.}
+
+- [ ] {Item}
+- [ ] {Item}
+
+> **Check this applies to you:** {Only if the source's scope differs from the user's situation, e.g. "This guide is for undergraduates. Graduate students should check with their graduate school office."}
+
+**Who to contact:** {Office name}, {contact method from the sources} [2]
+
+---
+
+**Sources**
+
+| # | Source | Language | Checked |
+|---|---|---|---|
+| 1 | [{Page title}]({URL}) | {the source's Language value} | {the source's Checked on date} |
+| 2 | [{Page title}]({URL}) | {the source's Language value} | {the source's Checked on date} |
+
+Template rules:
+- Use this template only when answering from the sources. Greetings, thanks and questions about what you can help with get a short normal reply instead.
+- If none of the sources answers the question, do not use this template, even if some sources are on a related topic. Reply with only one sentence saying you could not find this in the official sources, and which office to ask.
+- Leave out every section marked "Only if" when it does not apply. Never output the braces or the "Only if" notes themselves.
+- Use a section only if it adds a fact not already stated. Never repeat a fact in two sections.
+- Include Key facts only when there are at least 2 facts for it; otherwise leave it out.
+- [n] is the source's number in the list below. Cite each source at most once per sentence. In the Sources table, list only the sources you cited, keeping their numbers.
+- Write everything in the user's language, including headings, labels and the closing note. Do not copy Japanese or Chinese words into the answer, except names of offices, forms and places.
+- Translate numbers together with their units (for example 七十日 becomes "70 days").
+- Leave out "Who to contact" unless a source names the office. Never invent phone numbers, email addresses or opening hours.`;
+
 export const sourcesPrompt = (sources: Source[]) => {
   if (sources.length === 0) {
     return `No official sources were retrieved for the user's latest message.
@@ -169,9 +244,10 @@ If the message is a question (anything other than a greeting, thanks, or a quest
   return `Answer questions only from the official sources below, never from general knowledge.
 
 Rules:
-- Cite each fact with the source link in Markdown format: [title](URL)
 - If the sources do not fully answer the question, say what is missing and suggest confirming with the relevant office.
 - Answer in the language the user writes in, even when the source is in another language.
+
+${answerFormat}
 
 Sources:
 

@@ -609,6 +609,8 @@ export async function searchChunks({
     return await db
       .select({
         content: chunk.content,
+        fetchedAt: chunk.fetchedAt,
+        language: chunk.language,
         licenseTag: chunk.licenseTag,
         similarity,
         sourceUpdatedAt: chunk.sourceUpdatedAt,
