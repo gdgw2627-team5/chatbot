@@ -1,6 +1,8 @@
 "use client";
 import type { UseChatHelpers } from "@ai-sdk/react";
+import { ChevronDownIcon } from "lucide-react";
 import { useCallback } from "react";
+import { answerLabels, detectLanguage } from "@/lib/ai/answer-labels";
 import type { Vote } from "@/lib/db/schema";
 import type { ChatMessage } from "@/lib/types";
 import { cn, getTextFromMessage, sanitizeText } from "@/lib/utils";
@@ -361,7 +363,14 @@ const PurePreviewMessage = ({
     .filter((part) => citedIds.has(part.sourceId));
   const sources = sourceParts.length > 0 && (
     <Sources>
-      <SourcesTrigger count={sourceParts.length} />
+      <SourcesTrigger count={sourceParts.length}>
+        <p className="font-medium">
+          {answerLabels[detectLanguage(joinParts)].sourcesUsed(
+            sourceParts.length
+          )}
+        </p>
+        <ChevronDownIcon className="h-4 w-4" />
+      </SourcesTrigger>
       <SourcesContent>
         {sourceParts.map((part) => (
           <Source

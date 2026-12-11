@@ -1,5 +1,10 @@
 import type { Geo } from "@vercel/functions";
 import type { ArtifactKind } from "@/components/chat/artifact";
+import {
+  type AnswerLabels,
+  answerLabels,
+  type Language,
+} from "@/lib/ai/answer-labels";
 import type { searchChunks } from "@/lib/db/queries";
 
 type Source = Awaited<ReturnType<typeof searchChunks>>[number];
@@ -69,10 +74,12 @@ About the origin of user's request:
 `;
 
 export const systemPrompt = ({
+  language,
   requestHints,
   sources,
   supportsTools,
 }: {
+  language: Language;
   requestHints: RequestHints;
   sources: Source[][];
   supportsTools: boolean;
@@ -82,7 +89,7 @@ export const systemPrompt = ({
     parts.push(artifactsPrompt);
   }
   // Last, so the grounding rules are the final instructions the model reads.
-  parts.push(sourcesPrompt(sources));
+  parts.push(sourcesPrompt(sources, language));
   return parts.join("\n\n");
 };
 
@@ -156,22 +163,24 @@ const formatPage = (page: Source[], index: number) => {
   return lines.join("\n");
 };
 
-const answerFormat = `Format every answer that uses the sources with this template. Text in {braces} describes what to write there.
+const answerFormat = (
+  labels: AnswerLabels
+) => `Format every answer that uses the sources with this template. Text in {braces} describes what to write there.
 
 ### {Topic, phrased as the user's question in short form}
 
 **{Direct answer in 1 to 2 sentences. Lead with yes/no, the number, the date or the place if there is one.}** [[1]]({URL of source 1})
 
-{Only if coverage is partial:}
-> **Not fully covered:** {What the sources don't say, in one sentence. Then: "The closest information is below."}
+{Only if factual coverage is incomplete or partial:}
+> **${labels.notFullyCovered}** {What the sources don't say, in one sentence. Then: "The closest information is below."}
 
-#### Key facts
+#### ${labels.keyFacts}
 {Only for questions with concrete values. 2 to 5 bullets. Omit bullets with no source.}
 
-- **Deadline:** {date or period} [[1]]({URL of source 1})
-- **Where:** {office, counter or online system} [[2]]({URL of source 2})
-- **Cost:** {fee, or "Free"} [[1]]({URL of source 1})
-- **Bring:** {documents} [[2]]({URL of source 2})
+- **${labels.deadline}:** {date or period} [[1]]({URL of source 1})
+- **${labels.where}:** {office, counter or online system} [[2]]({URL of source 2})
+- **${labels.cost}:** {fee, or "Free"} [[1]]({URL of source 1})
+- **${labels.bring}:** {documents} [[2]]({URL of source 2})
 
 {Only if the source compares several options, such as fees by period or method, or hours by day: add a table after the bullets instead of repeating those values in them.}
 
@@ -179,28 +188,28 @@ const answerFormat = `Format every answer that uses the sources with this templa
 |---|---|---|
 | {Option} | {value} [[1]]({URL of source 1}) | {value} [[1]]({URL of source 1}) |
 
-#### Steps
+#### ${labels.steps}
 {Only for procedures. One action per step, in the order the user does them.}
 
 1. {Action}. [[1]]({URL of source 1})
 2. {Action}. [[2]]({URL of source 2})
 3. {Action}. [[1]]({URL of source 1})
 
-#### Rules
-{Only for eligibility or policy questions, in which case use this instead of Steps.}
+#### ${labels.rules}
+{Only for eligibility or policy questions, in which case use this instead of ${labels.steps}.}
 
 - {Condition or rule}. [[1]]({URL of source 1})
 - {Exception}. [[2]]({URL of source 2})
 
-#### Before you go
+#### ${labels.beforeYouGo}
 {Only if there are things to check or prepare. Max 4 items.}
 
-- [ ] {Item}
-- [ ] {Item}
+- {Item}
+- {Item}
 
-> **Check this applies to you:** {Only if the source's scope differs from the user's situation, e.g. "This guide is for undergraduates. Graduate students should check with their graduate school office."}
+> **${labels.checkApplies}** {Only if the source's scope differs from the user's situation, e.g. "This guide is for undergraduates. Graduate students should check with their graduate school office."}
 
-**Who to contact:** {Office name}, {contact method from the sources} [[2]]({URL of source 2})
+**${labels.whoToContact}:** {Office name}, {contact method from the sources} [[2]]({URL of source 2})
 
 
 Template rules:
@@ -208,13 +217,13 @@ Template rules:
 - If none of the sources answers the question, do not use this template, even if some sources are on a related topic. Reply with only one sentence saying you could not find this in the official sources, and which office to ask.
 - Leave out every section marked "Only if" when it does not apply. Never output the braces or the "Only if" notes themselves.
 - Use a section only if it adds a fact not already stated. Never repeat a fact in two sections.
-- Include Key facts only when there are at least 2 facts for it; otherwise leave it out.
+- Include ${labels.keyFacts} only when there are at least 2 facts for it; otherwise leave it out.
 - Cite with a Markdown link whose text is the source's number in brackets: [[n]](URL), where n is the source's number in the list below and URL is that source's URL line. Cite each source at most once per sentence.
-- Write everything in the user's language, including headings, labels and the closing note. Do not copy Japanese or Chinese words into the answer, except names of offices, forms and places.
+- Write the answer text in the user's language. Use the headings and labels exactly as written in this template; do not translate or change them. Do not copy Japanese or Chinese words into the answer, except names of offices, forms and places.
 - Translate numbers together with their units (for example 七十日 becomes "70 days").
-- Leave out "Who to contact" unless a source names the office. Never invent phone numbers, email addresses or opening hours.`;
+- Leave out "${labels.whoToContact}" unless a source names the office. Never invent phone numbers, email addresses or opening hours.`;
 
-export const sourcesPrompt = (pages: Source[][]) => {
+export const sourcesPrompt = (pages: Source[][], language: Language) => {
   if (pages.length === 0) {
     return `No official sources were retrieved for the user's latest message.
 
@@ -229,7 +238,7 @@ Rules:
 - If the sources do not fully answer the question, say what is missing and suggest confirming with the relevant office.
 - Answer in the language the user writes in, even when the source is in another language.
 
-${answerFormat}
+${answerFormat(answerLabels[language])}
 
 Sources:
 
