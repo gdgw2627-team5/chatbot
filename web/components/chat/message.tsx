@@ -3,9 +3,15 @@ import type { UseChatHelpers } from "@ai-sdk/react";
 import { useCallback } from "react";
 import type { Vote } from "@/lib/db/schema";
 import type { ChatMessage } from "@/lib/types";
-import { cn, sanitizeText } from "@/lib/utils";
+import { cn, getTextFromMessage, sanitizeText } from "@/lib/utils";
 import { MessageContent, MessageResponse } from "../ai-elements/message";
 import { Shimmer } from "../ai-elements/shimmer";
+import {
+  Source,
+  Sources,
+  SourcesContent,
+  SourcesTrigger,
+} from "../ai-elements/sources";
 import {
   Tool,
   ToolContent,
@@ -21,6 +27,8 @@ import { MessageActions } from "./message-actions";
 import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
 import { Weather } from "./weather";
+
+const CITATION_PATTERN: RegExp = /\[\[(\d+)\]\]/g;
 
 function WaitingText() {
   const { waitingStatus } = useDataStream();
@@ -341,6 +349,31 @@ const PurePreviewMessage = ({
     return null;
   });
 
+  const joinParts = getTextFromMessage(message);
+
+  const citedIds = new Set(
+    Array.from(joinParts.matchAll(CITATION_PATTERN), (match) => match[1])
+  );
+
+  // Only the pages the answer actually cites, matched by their [[n]] number.
+  const sourceParts = message.parts
+    .filter((part) => part.type === "source-url")
+    .filter((part) => citedIds.has(part.sourceId));
+  const sources = sourceParts.length > 0 && (
+    <Sources>
+      <SourcesTrigger count={sourceParts.length} />
+      <SourcesContent>
+        {sourceParts.map((part) => (
+          <Source
+            href={part.url}
+            key={part.sourceId}
+            title={`[${part.sourceId}] ${part.title ?? part.url}`}
+          />
+        ))}
+      </SourcesContent>
+    </Sources>
+  );
+
   const actions = !isReadonly && (
     <MessageActions
       chatId={chatId}
@@ -358,6 +391,7 @@ const PurePreviewMessage = ({
     <>
       {attachments}
       {parts}
+      {sources}
       {actions}
     </>
   );
