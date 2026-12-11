@@ -23,7 +23,7 @@ import { Artifact } from "./artifact";
 import { ChatHeader } from "./chat-header";
 import { DataStreamHandler } from "./data-stream-handler";
 import { submitEditedMessage } from "./message-editor";
-import { Messages } from "./messages";
+import { Messages } from "./message-list";
 import { MultimodalInput } from "./multimodal-input";
 
 export function ChatShell() {
