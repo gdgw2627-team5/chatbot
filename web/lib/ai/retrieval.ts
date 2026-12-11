@@ -4,6 +4,7 @@ import { embedQuery } from "@/lib/ai/embedding";
 import { searchChunks } from "@/lib/db/queries";
 import type { ChatMessage } from "@/lib/types";
 import { getTextFromMessage } from "@/lib/utils";
+import { isDevelopmentEnvironment } from "../constants";
 
 type Chunk = Awaited<ReturnType<typeof searchChunks>>[number];
 
@@ -39,6 +40,12 @@ export async function retrieveSources(
     const chunks = await searchChunks({
       queryEmbedding: await embedQuery(query),
     });
+    if (isDevelopmentEnvironment) {
+      console.log("[retrieval] query:", query);
+      for (const chunk of chunks) {
+        console.log(chunk.similarity.toFixed(3), chunk.title, chunk.chunkIndex);
+      }
+    }
     return groupByPage(chunks);
   } catch (error) {
     console.error(
