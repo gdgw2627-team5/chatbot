@@ -1,5 +1,8 @@
 import type { Geo } from "@vercel/functions";
 import type { ArtifactKind } from "@/components/chat/artifact";
+import type { searchChunks } from "@/lib/db/queries";
+
+type Source = Awaited<ReturnType<typeof searchChunks>>[number];
 
 export const artifactsPrompt = `
 Artifacts is a side panel that displays content alongside the conversation. It supports scripts (code), documents (text), and spreadsheets. Changes appear in real-time.
@@ -128,6 +131,41 @@ Examples:
 - "can i defer my pension payments while studying" → Student Pension Deferral
 - "我刚搬到新宿，要去区役所办什么手续？" → 搬家后的区役所手续
 - "hi" → New Conversation
-- "debug my python code" → Python Debugging
 
 Never output hashtags, prefixes like "Title:", or quotes.`;
+
+const formatSource = (source: Source, index: number) => {
+  const lines = [
+    `[${index + 1}] ${source.title}`,
+    `Source: ${source.sourceUrl}`,
+  ];
+  if (source.sourceUpdatedAt) {
+    lines.push(
+      `Last updated: ${source.sourceUpdatedAt.toISOString().slice(0, 10)}`
+    );
+  }
+  if (source.licenseTag === "link_only") {
+    lines.push(
+      "Link-only. Do not directly quote this page. Just summarize the contents and attach the URL."
+    );
+  }
+  lines.push("", source.content);
+  return lines.join("\n");
+};
+
+export const sourcesPrompt = (sources: Source[]) => {
+  if (sources.length === 0) {
+    return `No official sources were retrieved for the user's latest message. Do not use your general knowledge to answer questions about procedures, rules, fees or deadlines at ALL. Instead, say explicitly, that you could not find the answer in the available sources, and recommend the user to confirm with the relevant office (for example the immigration bureau, city office, or the relevant international or department-level office at Waseda University).`;
+  }
+
+  return `Answer questions about procedures, rules, fees and deadlines only from the official sources below.
+
+Rules:
+- Cite each fact with the source link in Markdown format: [title](URL)
+- If the sources do not fully answer the question, say what is missing and suggest confirming with the relevant office.
+- Answer in the language the user writes in, even when the source is in another language.
+
+Sources:
+
+${sources.map(formatSource).join("\n\n---\n\n")}`;
+};
