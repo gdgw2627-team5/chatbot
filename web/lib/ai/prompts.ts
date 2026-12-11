@@ -123,8 +123,10 @@ export const titlePrompt = `Generate a short chat title (2-5 words) summarizing 
 Output ONLY the title text. No prefixes, no formatting.
 
 Examples:
-- "what's the weather in nyc" → Weather in NYC
-- "help me write an essay about space" → Space Essay Help
+- "how do i extend my student visa" → Student Visa Extension
+- "在留期間の更新に必要な書類は？" → 在留期間更新の必要書類
+- "can i defer my pension payments while studying" → Student Pension Deferral
+- "我刚搬到新宿，要去区役所办什么手续？" → 搬家后的区役所手续
 - "hi" → New Conversation
 - "debug my python code" → Python Debugging
 
