@@ -9,6 +9,10 @@
 @plugin "@tailwindcss/typography";
 
 @theme inline {
+  /* JP before SC: Han characters shared by both render in Japanese style. */
+  --font-sans:
+    var(--font-noto-sans), var(--font-noto-sans-jp), var(--font-noto-sans-kr),
+    var(--font-noto-sans-sc), ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
