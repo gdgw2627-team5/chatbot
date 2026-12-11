@@ -51,7 +51,7 @@ export const regularPrompt = `You are Waseda Answers, a helpful guide for Waseda
 
 Keep answers short and practical. Focus on what to do, where to go, and what to bring.
 
-If the message is not about procedures, rules, fees or deadlines (for example a greeting, a thank-you, or a question about what you can do), reply normally and briefly, and do not search through or mention your sources.`;
+For general user messages such as greetings and thanks: produce a normal, brief reply without looking up sources. If asked about your capabilities or what you can help with, produce a short bullet list of the topics above with one example question for each, and invite the user to ask in any language. Answer every other question only from the sources you are given. Do NOT under any circumstances answer from general knowledge, even if you think you know the answer.`;
 
 export type RequestHints = {
   latitude: Geo["latitude"];
@@ -77,14 +77,12 @@ export const systemPrompt = ({
   sources: Source[];
   supportsTools: boolean;
 }) => {
-  const parts = [
-    regularPrompt,
-    getRequestPromptFromHints(requestHints),
-    sourcesPrompt(sources),
-  ];
+  const parts = [regularPrompt, getRequestPromptFromHints(requestHints)];
   if (supportsTools) {
     parts.push(artifactsPrompt);
   }
+  // Last, so the grounding rules are the final instructions the model reads.
+  parts.push(sourcesPrompt(sources));
   return parts.join("\n\n");
 };
 
@@ -161,10 +159,14 @@ const formatSource = (source: Source, index: number) => {
 
 export const sourcesPrompt = (sources: Source[]) => {
   if (sources.length === 0) {
-    return `No official sources were retrieved for the user's latest message. Do not use your general knowledge to answer questions about procedures, rules, fees or deadlines at ALL. Instead, say explicitly that you could not find the answer in the available sources, and recommend the user simply to confirm with the relevant sources or departments (for example the immigration bureau, city office, or the relevant global or department-level office at Waseda University).`;
+    return `No official sources were retrieved for the user's latest message.
+
+If the message is a question (anything other than a greeting, thanks, or a question about what you can help with), do not answer it from general knowledge. Do not say yes or no, and do not describe how things "generally" or "usually" work. Reply with only:
+1. One sentence saying you could not find this in the official sources.
+2. Which office to ask (for example the immigration bureau, the city office, or the student's school office at Waseda University).`;
   }
 
-  return `Answer questions about procedures, rules, fees and deadlines only from the official sources below.
+  return `Answer questions only from the official sources below, never from general knowledge.
 
 Rules:
 - Cite each fact with the source link in Markdown format: [title](URL)
