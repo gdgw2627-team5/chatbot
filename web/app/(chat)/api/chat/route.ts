@@ -208,8 +208,7 @@ export async function POST(request: Request) {
 
     const stream = createUIMessageStream({
       execute: async ({ writer: dataStream }) => {
-        // Listed under the answer by the Sources component, numbered like the
-        // [n] citations the system prompt asks for.
+        dataStream.write({ type: "start" });
         for (const [index, page] of sources.entries()) {
           const [first] = page;
           dataStream.write({
@@ -347,6 +346,7 @@ export async function POST(request: Request) {
         dataStream.merge(
           toUIMessageStream({
             sendReasoning: isReasoningModel,
+            sendStart: false,
             stream: result.stream,
           })
         );
