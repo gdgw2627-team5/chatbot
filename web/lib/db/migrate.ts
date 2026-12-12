@@ -8,6 +8,12 @@ config({
 });
 
 const runMigrate = async () => {
+  // Previews use the same database as production.
+  if (process.env.VERCEL_ENV === "preview") {
+    console.log("Preview build, skipping migrations");
+    process.exit(0);
+  }
+
   if (!process.env.POSTGRES_URL) {
     console.log("POSTGRES_URL not defined, skipping migrations");
     process.exit(0);
