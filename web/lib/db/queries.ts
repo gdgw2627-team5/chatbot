@@ -595,7 +595,7 @@ export async function getStreamIdsByChatId({ chatId }: { chatId: string }) {
 
 export async function searchChunks({
   limit = 5,
-  minSimilarity = 0.6,
+  minSimilarity = 0.5,
   queryEmbedding,
 }: {
   limit?: number;
