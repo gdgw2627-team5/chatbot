@@ -15,6 +15,13 @@
       "when": 1710000001000,
       "tag": "0001_force_private_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796634125049,
+      "tag": "0002_add_chunks",
+      "breakpoints": true
     }
   ]
 }

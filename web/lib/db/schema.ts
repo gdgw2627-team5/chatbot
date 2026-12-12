@@ -1,7 +1,10 @@
-import type { InferSelectModel } from "drizzle-orm";
+import { type InferSelectModel, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   foreignKey,
+  index,
+  integer,
   json,
   pgTable,
   primaryKey,
@@ -9,7 +12,9 @@ import {
   timestamp,
   uuid,
   varchar,
+  vector,
 } from "drizzle-orm/pg-core";
+import { EMBEDDING_DIMENSIONS } from "@/lib/ai/embedding";
 
 export const user = pgTable("User", {
   createdAt: timestamp("createdAt").notNull().defaultNow(),
@@ -134,3 +139,46 @@ export const stream = pgTable(
 );
 
 export type Stream = InferSelectModel<typeof stream>;
+
+// Chunks of official source pages, written by the Python script in /ingest.
+export const chunk = pgTable(
+  "chunks",
+  {
+    chunkIndex: integer("chunk_index").notNull(),
+    content: text("content").notNull(),
+    contentHash: text("content_hash").notNull().unique(),
+    embedding: vector("embedding", {
+      dimensions: EMBEDDING_DIMENSIONS,
+    }).notNull(),
+    fetchedAt: timestamp("fetched_at").notNull().defaultNow(),
+    id: uuid("id").primaryKey().notNull().defaultRandom(),
+    language: varchar("language", { enum: ["ja", "en", "zh", "ko"] }).notNull(),
+    // link_only: may be retrieved and linked to, but never quoted.
+    licenseTag: varchar("license_tag", {
+      enum: ["government_standard_terms", "free_reprint", "link_only"],
+    }).notNull(),
+    sourceUpdatedAt: timestamp("source_updated_at"),
+    sourceUrl: text("source_url").notNull(),
+    title: text("title").notNull(),
+  },
+  (table) => ({
+    contentTrgmIdx: index("chunks_content_trgm_idx").using(
+      "gin",
+      table.content.op("gin_trgm_ops")
+    ),
+    embeddingIdx: index("chunks_embedding_idx").using(
+      "hnsw",
+      table.embedding.op("vector_cosine_ops")
+    ),
+    languageCheck: check(
+      "chunks_language_check",
+      sql`${table.language} in ('ja', 'en', 'zh', 'ko')`
+    ),
+    licenseTagCheck: check(
+      "chunks_license_tag_check",
+      sql`${table.licenseTag} in ('government_standard_terms', 'free_reprint', 'link_only')`
+    ),
+  })
+);
+
+export type Chunk = InferSelectModel<typeof chunk>;

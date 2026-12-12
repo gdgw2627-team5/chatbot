@@ -1,0 +1,6 @@
+beautifulsoup4==4.15.0
+protego==0.7.0
+psycopg[binary]==3.3.9
+python-dotenv==1.2.4
+PyYAML==6.0.4
+soupsieve==4.1.4

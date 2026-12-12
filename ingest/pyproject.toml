@@ -1,0 +1,10 @@
+[tool.ruff]
+src = ["."]
+target-version = "py312"
+line-length = 88
+# ruff linter rules changes between versions
+required-version = ">=0.17.6"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

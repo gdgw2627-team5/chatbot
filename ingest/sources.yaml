@@ -1,0 +1,49 @@
+# Made-up pages for testing the pipeline. Nothing here is real information, and
+# the script refuses to write it to a database that is not on this machine.
+#
+# Serve them first, from ingest/:
+#   python -m http.server 8765 --bind 127.0.0.1 --directory testdata
+#
+# The real pages are in sources.official.yaml.
+dummy: true
+
+sources:
+  - url: http://127.0.0.1:8765/immigration/stay-extension.html
+    title: 【ダミー】滞在期間の更新手続
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  - url: http://127.0.0.1:8765/immigration/side-job.html
+    title: 【ダミー】学生のアルバイト許可
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  - url: http://127.0.0.1:8765/pension/student-deferral.html
+    title: "[DUMMY] Student contribution deferral"
+    language: en
+    license_tag: free_reprint
+    selector: main article
+
+  - url: http://127.0.0.1:8765/city/move-in.html # Shift_JIS
+    title: 【ダミー】引っ越してきたときの届出
+    language: ja
+    license_tag: link_only
+    selector: "#primaryIn01"
+    exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
+
+  - url: http://127.0.0.1:8765/guide/library-zh.html
+    title: 【虚构数据】测试大学图书馆使用指南
+    language: zh
+    license_tag: free_reprint
+
+  - url: http://127.0.0.1:8765/guide/library-ko.html
+    title: "[가상 데이터] 테스트대학교 도서관 이용 안내"
+    language: ko
+    license_tag: link_only
+
+  - url: http://127.0.0.1:8765/blocked/internal.html # robots.txt: must be skipped
+    title: "[DUMMY] Blocked page"
+    language: en
+    license_tag: link_only
