@@ -12,6 +12,7 @@ import { checkBotId } from "botid/server";
 import { after } from "next/server";
 import { createResumableStreamContext } from "resumable-stream";
 import { auth, type UserType } from "@/app/(auth)/auth";
+import { detectLanguage } from "@/lib/ai/answer-labels";
 import { entitlementsByUserType } from "@/lib/ai/entitlements";
 import { generateTitleFromUserMessage } from "@/lib/ai/generate-title";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@/lib/ai/models";
 import { type RequestHints, systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
+import { retrieveSources } from "@/lib/ai/retrieval";
 import { createDocument } from "@/lib/ai/tools/create-document";
 import { editDocument } from "@/lib/ai/tools/edit-document";
 import { getWeather } from "@/lib/ai/tools/get-weather";
@@ -44,7 +46,11 @@ import type { DBMessage } from "@/lib/db/schema";
 import { ChatbotError } from "@/lib/errors";
 import { checkIpRateLimit } from "@/lib/ratelimit";
 import type { ChatMessage, WaitingStatusData } from "@/lib/types";
-import { convertToUIMessages, generateUUID } from "@/lib/utils";
+import {
+  convertToUIMessages,
+  generateUUID,
+  getTextFromMessage,
+} from "@/lib/utils";
 import { type PostRequestBody, postRequestBodySchema } from "./schema";
 
 export const maxDuration = 60;
@@ -195,7 +201,14 @@ export async function POST(request: Request) {
     }
 
     const modelConfig = chatModels.find((m) => m.id === chatModel);
-    const modelCapabilities = await getCapabilities();
+    const [modelCapabilities, sources] = await Promise.all([
+      getCapabilities(),
+      retrieveSources(uiMessages),
+    ]);
+    const lastUserMessage = uiMessages.findLast((m) => m.role === "user");
+    const language = detectLanguage(
+      lastUserMessage ? getTextFromMessage(lastUserMessage) : ""
+    );
     const capabilities = modelCapabilities[chatModel];
     const isReasoningModel = capabilities?.reasoning === true;
     const supportsTools = capabilities?.tools === true;
@@ -204,6 +217,17 @@ export async function POST(request: Request) {
 
     const stream = createUIMessageStream({
       execute: async ({ writer: dataStream }) => {
+        dataStream.write({ type: "start" });
+        for (const [index, page] of sources.entries()) {
+          const [first] = page;
+          dataStream.write({
+            sourceId: String(index + 1),
+            title: first.title,
+            type: "source-url",
+            url: first.sourceUrl,
+          });
+        }
+
         const modelName = modelConfig?.name ?? chatModel;
         let hasModelActivity = false;
         let healthCheckTimer: ReturnType<typeof setTimeout> | undefined;
@@ -277,7 +301,12 @@ export async function POST(request: Request) {
                   "updateDocument",
                   "requestSuggestions",
                 ],
-          instructions: systemPrompt({ requestHints, supportsTools }),
+          instructions: systemPrompt({
+            language,
+            requestHints,
+            sources,
+            supportsTools,
+          }),
           messages: modelMessages,
           model: getLanguageModel(chatModel),
           onAbort() {
@@ -331,6 +360,7 @@ export async function POST(request: Request) {
         dataStream.merge(
           toUIMessageStream({
             sendReasoning: isReasoningModel,
+            sendStart: false,
             stream: result.stream,
           })
         );
