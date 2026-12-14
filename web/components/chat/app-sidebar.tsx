@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "next-auth";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { unstable_serialize } from "swr/infinite";
@@ -38,11 +38,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 export function AppSidebar({ user }: { user: User | undefined }) {
   const router = useRouter();
-  const { setOpenMobile, toggleSidebar } = useSidebar();
+  const { open, setOpen, setOpenMobile } = useSidebar();
+  const openedByHoverRef = useRef(false);
   const { mutate } = useSWRConfig();
   const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
 
@@ -50,9 +50,20 @@ export function AppSidebar({ user }: { user: User | undefined }) {
     setOpenMobile(false);
   }, [setOpenMobile]);
 
-  const handleToggleSidebar = useCallback(() => {
-    toggleSidebar();
-  }, [toggleSidebar]);
+  // Hovering the collapsed logo opens the sidebar; leaving closes it again.
+  const handleHoverOpen = useCallback(() => {
+    if (!open) {
+      openedByHoverRef.current = true;
+      setOpen(true);
+    }
+  }, [open, setOpen]);
+
+  const handleSidebarMouseLeave = useCallback(() => {
+    if (openedByHoverRef.current) {
+      openedByHoverRef.current = false;
+      setOpen(false);
+    }
+  }, [setOpen]);
 
   const handleNewChat = useCallback(() => {
     setOpenMobile(false);
@@ -79,20 +90,19 @@ export function AppSidebar({ user }: { user: User | undefined }) {
 
   return (
     <>
-      <Sidebar collapsible="icon">
+      <Sidebar collapsible="icon" onMouseLeave={handleSidebarMouseLeave}>
         <SidebarHeader className="pb-5 pt-6">
           <SidebarMenu>
             <SidebarMenuItem className="flex flex-row items-center justify-between">
               <div className="group/logo relative flex items-center justify-center">
                 <SidebarMenuButton
                   asChild
-                  className="h-15 w-auto !px-4 items-center justify-center group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!px-0 group-data-[collapsible=icon]:group-hover/logo:opacity-0"
-                  tooltip="Waseda ANSWERS"
+                  className="h-15 w-auto !px-2 items-center justify-center group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!px-0"
                 >
                   <Link href="/" onClick={closeMobile}>
                     <Image
                       alt="Waseda ANSWERS"
-                      className="h-15 w-auto  max-w-none shrink-0 dark:hidden group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
+                      className="h-15 w-auto max-w-none shrink-0 dark:hidden group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
                       height={160}
                       priority
                       src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-answers-logo.png`}
@@ -100,7 +110,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                     />
                     <Image
                       alt="Waseda ANSWERS"
-                      className="hidden h-15 w-auto max-w-none shrink-0 dark:block group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
+                      className="hidden h-15 w-auto max-w-none shrink-0 dark:block group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
                       height={160}
                       priority
                       src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-answers-logo-dark.png`}
@@ -108,21 +118,16 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                     />
                   </Link>
                 </SidebarMenuButton>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <SidebarMenuButton
-                      className="pointer-events-none absolute inset-0 size-8 opacity-0 group-data-[collapsible=icon]:pointer-events-auto group-data-[collapsible=icon]:group-hover/logo:opacity-100"
-                      onClick={handleToggleSidebar}
-                    >
-                      <PanelLeftIcon className="size-4" />
-                    </SidebarMenuButton>
-                  </TooltipTrigger>
-                  <TooltipContent className="hidden md:block" side="right">
-                    Open sidebar
-                  </TooltipContent>
-                </Tooltip>
+                <SidebarMenuButton
+                  aria-label="Open sidebar"
+                  className="pointer-events-none absolute inset-0 size-8 opacity-0 group-data-[collapsible=icon]:pointer-events-auto"
+                  onClick={handleHoverOpen}
+                  onMouseEnter={handleHoverOpen}
+                >
+                  <PanelLeftIcon className="size-4" />
+                </SidebarMenuButton>
               </div>
-              <div className="group-data-[collapsible=icon]:hidden">
+              <div className="shrink-0 group-data-[collapsible=icon]:hidden">
                 <SidebarTrigger className="text-sidebar-foreground/60 transition-colors duration-150 hover:text-sidebar-foreground" />
               </div>
             </SidebarMenuItem>
@@ -138,7 +143,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                     onClick={handleNewChat}
                     tooltip="New Chat"
                   >
-                    <PlusIcon className="size-4" />
+                    <PlusIcon className="!size-5" />
                     <span className="font-medium">New chat</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -149,7 +154,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                       onClick={handleShowDeleteAllDialog}
                       tooltip="Delete All Chats"
                     >
-                      <TrashIcon className="size-4" />
+                      <TrashIcon className="!size-5" />
                       <span className="text-[14px] font-medium">
                         Delete all
                       </span>
