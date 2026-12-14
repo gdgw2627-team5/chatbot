@@ -1,2 +1,18 @@
+import { embed } from "ai"; // from ai import embed
+
 export const EMBEDDING_MODEL = "google/gemini-embedding-001";
-export const EMBEDDING_DIMENSIONS = 768; // match vector(ts)
+export const EMBEDDING_DIMENSIONS = 768; // should match vector(ts)
+
+export async function embedQuery(text: string): Promise<number[]> {
+  const { embedding } = await embed({
+    model: EMBEDDING_MODEL,
+    providerOptions: {
+      google: {
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+        taskType: "RETRIEVAL_QUERY",
+      },
+    },
+    value: text,
+  });
+  return embedding;
+}
