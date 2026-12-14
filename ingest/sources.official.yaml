@@ -3,8 +3,6 @@
 #
 # Before the first real run:
 #   - check each page with --dry-run --show-chunks
-#   - choose the User-Agent (INGEST_USER_AGENT)
-#   - decide about Shinjuku (see below)
 
 sources:
   # Immigration Services Agency. The site applies the Public Data License 1.0
@@ -69,8 +67,8 @@ sources:
 
   # Shinjuku City: ON HOLD. Its terms (https://www.city.shinjuku.lg.jp/kusei/about.html)
   # prohibit reuse and reprinting without permission, beyond private use and
-  # quotation. Storing and embedding the text may fall under that, even with
-  # link_only. Ask the ward, or decide as a team, before uncommenting.
+  # quotation. We'll exclude this for now, but consider requesting permission
+  # directly from Shinjuku City Office.
   #
   # - url: https://www.city.shinjuku.lg.jp/todokede/koseki03_000003_f.html
   #   title: 転入届（新宿区外から引越ししてきたとき）

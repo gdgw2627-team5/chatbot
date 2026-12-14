@@ -41,7 +41,10 @@ CHUNK_MIN_TOKENS = 500
 CHUNK_MAX_TOKENS = 800
 CHUNK_OVERLAP_TOKENS = 80
 
-USER_AGENT = setting("INGEST_USER_AGENT", "student-guide-ingest/0.1")
+USER_AGENT = setting(
+    "INGEST_USER_AGENT",
+    "GDGWasedaTeam5Bot/0.1 (+https://github.com/gdgw2627-team5/chatbot)",
+)
 REQUEST_DELAY_SECONDS = 3.0
 
 LANGUAGES = ("ja", "en", "zh", "ko")
