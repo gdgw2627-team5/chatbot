@@ -1,7 +1,14 @@
+// Evaluate each model on all questions in eval/questions.json.
+// Go to web/ and run the following command:
+// pnpm eval:models <optional: model names, e.g. deepseek namazu>
+//
+// NOTE: Resolves POSTGRES_URL from .env.local.
+// To evaluate on test pages, set POSTGRES_URL to the local database.
+
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { generateText } from "ai";
 import type { Language } from "@/lib/ai/answer-labels";
-import { chatModels } from "@/lib/ai/models";
+import { type ChatModel, chatModels } from "@/lib/ai/models";
 import { systemPrompt } from "@/lib/ai/prompts";
 import { retrieveSources } from "@/lib/ai/retrieval";
 
@@ -54,119 +61,133 @@ type TestResult = {
   error: string | null;
 };
 
+async function testQuestion(
+  chatModelId: string,
+  question: Question
+): Promise<TestResult> {
+  const sources = await retrieveSources([
+    {
+      id: question.id,
+      parts: [{ text: question.question, type: "text" }],
+      role: "user",
+    },
+  ]);
+  const urls: string[] = sources.map((page) => page[0].sourceUrl);
+  const searched =
+    question.expectedUrl === null ? null : urls.includes(question.expectedUrl);
+
+  const modelInstructions = systemPrompt({
+    language: question.language,
+    requestHints: {
+      city: undefined,
+      country: undefined,
+      latitude: undefined,
+      longitude: undefined,
+    },
+    sources,
+    supportsTools: false,
+  });
+
+  let answer: string;
+  try {
+    answer = (
+      await generateText({
+        instructions: modelInstructions,
+        model: chatModelId,
+        prompt: question.question,
+      })
+    ).text;
+  } catch (err) {
+    console.log(`${question.id}: skipping question (${err})`);
+    return {
+      answer: null,
+      error: `${err}`,
+      matchingLanguage: null,
+      model: chatModelId,
+      questionId: question.id,
+      questionPassed: false,
+      referenced: false,
+      searched,
+    };
+  }
+
+  const matchingLanguage = mainLanguage(answer) === question.language;
+  const expectedLink =
+    question.expectedUrl === null ? "](http" : `](${question.expectedUrl}`;
+  const referenced = answer.includes(expectedLink);
+  const citationCorrect =
+    question.expectedUrl === null ? !referenced : referenced;
+  const questionPassed = citationCorrect && matchingLanguage;
+
+  console.log(`\nQuestion: ${question.question}`);
+  console.log(`Expected URL(s): ${question.expectedUrl}`);
+  console.log(question.id, urls);
+  console.log({ matchingLanguage, questionPassed, referenced, searched });
+
+  return {
+    answer,
+    error: null,
+    matchingLanguage,
+    model: chatModelId,
+    questionId: question.id,
+    questionPassed,
+    referenced,
+    searched,
+  };
+}
+
 async function testModel(
   chatModelId: string,
   questions: Question[]
 ): Promise<TestResult[]> {
   const results: TestResult[] = [];
-
   for (const question of questions) {
-    const questionId = question.id;
     // biome-ignore lint/performance/noAwaitInLoops: await required to prevent API rate limits
-    const sources = await retrieveSources([
-      {
-        id: questionId,
-        parts: [{ text: question.question, type: "text" }],
-        role: "user",
-      },
-    ]);
-    // Build model instructions
-    const modelInstructions = systemPrompt({
-      language: question.language,
-      requestHints: {
-        city: undefined,
-        country: undefined,
-        latitude: undefined,
-        longitude: undefined,
-      },
-      sources,
-      supportsTools: false,
-    });
-    const urls: string[] = sources.map((page) => page[0].sourceUrl);
-
-    const searched =
-      question.expectedUrl === null
-        ? null
-        : urls.includes(question.expectedUrl);
-
-    // Send instructions/prompt to model
-    let answer: string;
-    try {
-      answer = (
-        await generateText({
-          instructions: modelInstructions,
-          model: chatModelId,
-          prompt: question.question,
-        })
-      ).text;
-    } catch (err) {
-      console.log(`${questionId}: skipping question (${err})`);
-      results.push({
-        answer: null,
-        error: `${err}`,
-        matchingLanguage: null,
-        model: chatModelId,
-        questionId,
-        questionPassed: false,
-        referenced: false,
-        searched,
-      });
-      continue;
-    }
-
-    const matchingLanguage = mainLanguage(answer) === question.language;
-
-    console.log(`\nQuestion: ${question.question}`);
-    console.log(`Expected URL(s): ${question.expectedUrl}`);
-    console.log(questionId, urls);
-
-    const expectedLink =
-      question.expectedUrl === null ? "](http" : `](${question.expectedUrl}`;
-    const referenced = answer.includes(expectedLink);
-    const citationCorrect =
-      question.expectedUrl === null ? !referenced : referenced;
-    const questionPassed = citationCorrect && matchingLanguage;
-
-    console.log({ matchingLanguage, questionPassed, referenced, searched });
-
-    const result: TestResult = {
-      answer,
-      error: null,
-      matchingLanguage,
-      model: chatModelId,
-      questionId,
-      questionPassed,
-      referenced,
-      searched,
-    };
-    results.push(result);
+    results.push(await testQuestion(chatModelId, question));
   }
   return results;
 }
 
-export async function main(): Promise<void> {
+function parseModels(modelFilters: string[]): ChatModel[] {
+  if (modelFilters.length === 0) {
+    return chatModels;
+  }
+
+  for (const filter of modelFilters) {
+    if (!chatModels.some((model) => model.id.includes(filter))) {
+      const validIds = chatModels.map((model) => model.id).join(", ");
+      throw new Error(`No model matches "${filter}". Models: ${validIds}`);
+    }
+  }
+
+  return chatModels.filter((model) =>
+    modelFilters.some((filter) => model.id.includes(filter))
+  );
+}
+
+async function main(): Promise<void> {
   try {
+    const models = parseModels(process.argv.slice(2));
     const fileContents: string = await readFile("../eval/questions.json", {
       encoding: "utf8",
     });
     const questions: Question[] = JSON.parse(fileContents);
 
-    // sv-SE formats local time as "2026-12-14 14:04:05"
+    // "2026-12-14 14:04:05" -> "2026-12-14_140405"
     const startedAt = new Date()
       .toLocaleString("sv-SE")
       .replace(" ", "_")
-      .replaceAll(":", "-");
+      .replaceAll(":", "");
     const resultsPath = `../eval/results/${startedAt}.json`;
     await mkdir("../eval/results", { recursive: true });
 
     const allResults: TestResult[] = [];
-    for (const chatModel of chatModels) {
-      const chatModelId: string = chatModel.id;
+    for (const chatModel of models) {
       // biome-ignore lint/performance/noAwaitInLoops: await required to prevent API rate limits
-      const results = await testModel(chatModelId, questions);
+      const results = await testModel(chatModel.id, questions);
       console.log("-------------");
       console.log(
-        `${chatModelId}: ${results.filter((result) => result.questionPassed).length} out of ${questions.length} passed test`
+        `${chatModel.id}: ${results.filter((result) => result.questionPassed).length} out of ${questions.length} passed test`
       );
       allResults.push(...results);
       await writeFile(resultsPath, JSON.stringify(allResults, null, 2));
