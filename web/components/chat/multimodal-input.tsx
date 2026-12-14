@@ -4,10 +4,10 @@ import type { UseChatHelpers } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import equal from "fast-deep-equal";
 import {
-  ArrowUpIcon,
   BrainIcon,
   EyeIcon,
   LockIcon,
+  SendIcon,
   WrenchIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -468,18 +468,6 @@ function PureMultimodalInput({
         </div>
       ) : null}
 
-      {!editingMessage &&
-        !isLoading &&
-        messages.length === 0 &&
-        attachments.length === 0 &&
-        uploadQueue.length === 0 && (
-          <SuggestedActions
-            chatId={chatId}
-            selectedVisibilityType={selectedVisibilityType}
-            sendMessage={sendMessage}
-          />
-        )}
-
       <input
         className="pointer-events-none fixed -top-4 -left-4 size-0.5 opacity-0"
         multiple
@@ -501,7 +489,7 @@ function PureMultimodalInput({
       </div>
 
       <PromptInput
-        className="[&>div]:rounded-2xl [&>div]:border [&>div]:border-border/30 [&>div]:bg-card/70 [&>div]:shadow-[var(--shadow-composer)] [&>div]:transition-shadow [&>div]:duration-300 [&>div]:focus-within:shadow-[var(--shadow-composer-focus)]"
+        className="waseda-composer [&>div]:rounded-3xl [&>div]:shadow-[0_12px_40px_-12px_oklch(0.41_0.158_21/0.35)] [&>div]:ring-[10px] [&>div]:ring-black/[0.03] [&>div]:transition-shadow [&>div]:duration-300 [&>div]:focus-within:shadow-[0_16px_48px_-12px_oklch(0.41_0.158_21/0.5)]"
         onSubmit={handlePromptSubmit}
       >
         {(attachments.length > 0 || uploadQueue.length > 0) && (
@@ -532,12 +520,12 @@ function PureMultimodalInput({
           </div>
         )}
         <PromptInputTextarea
-          className="min-h-24 text-[13px] leading-relaxed px-4 pt-3.5 pb-1.5 placeholder:text-muted-foreground/35"
+          className="min-h-24 text-[15px] leading-relaxed px-5 pt-4 pb-1.5 placeholder:text-muted-foreground/60"
           data-testid="multimodal-input"
           onChange={handleInput}
           onKeyDown={handleTextareaKeyDown}
           placeholder={
-            editingMessage ? "Edit your message..." : "Ask anything..."
+            editingMessage ? "Edit your message..." : "Ask me anything..."
           }
           ref={textareaRef}
           value={input}
@@ -555,21 +543,33 @@ function PureMultimodalInput({
           ) : (
             <PromptInputSubmit
               className={cn(
-                "h-7 w-7 rounded-xl transition-all duration-200",
+                "size-11 rounded-full bg-gradient-to-br from-[oklch(0.32_0.12_21)] to-[oklch(0.58_0.2_25)] text-primary-foreground shadow-md transition-all duration-200",
                 input.trim()
-                  ? "bg-foreground text-background hover:opacity-85 active:scale-95"
-                  : "bg-muted text-muted-foreground/25 cursor-not-allowed"
+                  ? "hover:opacity-90 active:scale-95"
+                  : "cursor-not-allowed disabled:opacity-80"
               )}
               data-testid="send-button"
               disabled={!input.trim() || uploadQueue.length > 0}
               status={status}
               variant="secondary"
             >
-              <ArrowUpIcon className="size-4" />
+              <SendIcon className="size-5 -translate-x-px translate-y-px" />
             </PromptInputSubmit>
           )}
         </PromptInputFooter>
       </PromptInput>
+
+      {!editingMessage &&
+        !isLoading &&
+        messages.length === 0 &&
+        attachments.length === 0 &&
+        uploadQueue.length === 0 && (
+          <SuggestedActions
+            chatId={chatId}
+            selectedVisibilityType={selectedVisibilityType}
+            sendMessage={sendMessage}
+          />
+        )}
     </div>
   );
 }
@@ -878,7 +878,7 @@ function PureStopButton({
 
   return (
     <Button
-      className="h-7 w-7 rounded-xl bg-foreground p-1 text-background transition-all duration-200 hover:opacity-85 active:scale-95 disabled:bg-muted disabled:text-muted-foreground/25 disabled:cursor-not-allowed"
+      className="size-11 rounded-full bg-primary p-1 text-primary-foreground transition-all duration-200 hover:opacity-85 active:scale-95 disabled:bg-muted disabled:text-muted-foreground/25 disabled:cursor-not-allowed"
       data-testid="stop-button"
       onClick={handleClick}
     >

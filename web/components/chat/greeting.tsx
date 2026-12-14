@@ -1,22 +1,57 @@
 import { motion } from "framer-motion";
+import Image from "next/image";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const Gem = () => (
+  <div className="relative mb-4 flex items-center justify-center">
+    <div className="absolute inset-[-45%] rounded-full bg-primary/15 blur-3xl" />
+    <motion.div
+      animate={{ y: [0, -8, 0] }}
+      transition={{
+        duration: 4,
+        ease: "easeInOut",
+        repeat: Number.POSITIVE_INFINITY,
+      }}
+    >
+      <Image
+        alt=""
+        className="relative h-auto w-32 drop-shadow-[0_16px_24px_oklch(0.41_0.158_21/0.25)] md:w-40"
+        height={474}
+        priority
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-cube.webp`}
+        width={560}
+      />
+    </motion.div>
+  </div>
+);
 
 export const Greeting = () => (
   <div className="flex flex-col items-center px-4" key="overview">
     <motion.div
-      animate={{ opacity: 1, y: 0 }}
-      className="text-center font-semibold text-2xl tracking-tight text-foreground md:text-3xl"
-      initial={{ opacity: 0, y: 10 }}
-      transition={{ delay: 0.35, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, scale: 0.9 }}
+      transition={{ delay: 0.2, duration: 0.6, ease: EASE }}
     >
-      Hi there! I'm Waseda ANSWERS.
+      <Gem />
     </motion.div>
-    <motion.div
+    <motion.h1
       animate={{ opacity: 1, y: 0 }}
-      className="mt-3 text-center text-muted-foreground/80 text-sm"
+      className="text-center font-bold text-3xl leading-tight tracking-tight text-foreground md:text-5xl"
       initial={{ opacity: 0, y: 10 }}
-      transition={{ delay: 0.5, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ delay: 0.35, duration: 0.5, ease: EASE }}
+    >
+      Hi there! I&apos;m
+      <br />
+      <span className="text-primary">Waseda ANSWERS</span>
+    </motion.h1>
+    <motion.p
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-3 text-center text-base text-muted-foreground md:text-lg"
+      initial={{ opacity: 0, y: 10 }}
+      transition={{ delay: 0.5, duration: 0.5, ease: EASE }}
     >
       How may I help you today?
-    </motion.div>
+    </motion.p>
   </div>
 );

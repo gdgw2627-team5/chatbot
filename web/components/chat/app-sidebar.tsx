@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeftIcon, PenSquareIcon, TrashIcon } from "lucide-react";
+import { PanelLeftIcon, PlusIcon, TrashIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -80,23 +80,31 @@ export function AppSidebar({ user }: { user: User | undefined }) {
   return (
     <>
       <Sidebar collapsible="icon">
-        <SidebarHeader className="pb-0 pt-3">
+        <SidebarHeader className="pb-5 pt-6">
           <SidebarMenu>
             <SidebarMenuItem className="flex flex-row items-center justify-between">
               <div className="group/logo relative flex items-center justify-center">
                 <SidebarMenuButton
                   asChild
-                  className="h-8 w-auto !px-2 items-center justify-center group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!px-0 group-data-[collapsible=icon]:group-hover/logo:opacity-0"
-                  tooltip="Waseda Answers"
+                  className="h-15 w-auto !px-4 items-center justify-center group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!px-0 group-data-[collapsible=icon]:group-hover/logo:opacity-0"
+                  tooltip="Waseda ANSWERS"
                 >
                   <Link href="/" onClick={closeMobile}>
                     <Image
-                      alt="Waseda Answers"
-                      className="h-5 w-auto group-data-[collapsible=icon]:w-5 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
-                      height={215}
+                      alt="Waseda ANSWERS"
+                      className="h-15 w-auto  max-w-none shrink-0 dark:hidden group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
+                      height={160}
                       priority
-                      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/logo-dummy.png`}
-                      width={1132}
+                      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-answers-logo.png`}
+                      width={659}
+                    />
+                    <Image
+                      alt="Waseda ANSWERS"
+                      className="hidden h-15 w-auto max-w-none shrink-0 dark:block group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
+                      height={160}
+                      priority
+                      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-answers-logo-dark.png`}
+                      width={659}
                     />
                   </Link>
                 </SidebarMenuButton>
@@ -121,28 +129,30 @@ export function AppSidebar({ user }: { user: User | undefined }) {
           </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup className="pt-1">
+          <SidebarGroup className="pt-6">
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    className="h-8 rounded-lg border border-sidebar-border text-[13px] text-sidebar-foreground/70 transition-colors duration-150 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                    className="h-10 justify-center rounded-xl !bg-primary text-[14px] !text-primary-foreground shadow-md transition-opacity duration-150 hover:opacity-90 group-data-[collapsible=icon]:justify-start"
                     onClick={handleNewChat}
                     tooltip="New Chat"
                   >
-                    <PenSquareIcon className="size-4" />
+                    <PlusIcon className="size-4" />
                     <span className="font-medium">New chat</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 {user ? (
                   <SidebarMenuItem>
                     <SidebarMenuButton
-                      className="rounded-lg text-sidebar-foreground/40 transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive"
+                      className="mt-2 h-10 justify-center rounded-xl border-2 border-primary/80 bg-card !text-primary transition-colors duration-150 hover:!bg-primary/5 group-data-[collapsible=icon]:justify-start group-data-[collapsible=icon]:border-0"
                       onClick={handleShowDeleteAllDialog}
                       tooltip="Delete All Chats"
                     >
                       <TrashIcon className="size-4" />
-                      <span className="text-[13px]">Delete all</span>
+                      <span className="text-[14px] font-medium">
+                        Delete all
+                      </span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ) : null}
