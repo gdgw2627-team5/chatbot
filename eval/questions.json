@@ -1,0 +1,44 @@
+[
+  {
+    "id": "stay-extension-when-en",
+    "language": "en",
+    "question": "How early can I apply to extend my period of stay?",
+    "expectedUrl": "http://127.0.0.1:8765/immigration/stay-extension.html"
+  },
+  {
+    "id": "stay-extension-fee-ja",
+    "language": "ja",
+    "question": "滞在期間を1年更新したいです。オンラインで申請すると手数料はいくらですか？",
+    "expectedUrl": "http://127.0.0.1:8765/immigration/stay-extension.html"
+  },
+  {
+    "id": "side-job-hours-ko",
+    "language": "ko",
+    "question": "학기 중에 아르바이트를 일주일에 몇 시간까지 할 수 있나요?",
+    "expectedUrl": "http://127.0.0.1:8765/immigration/side-job.html"
+  },
+  {
+    "id": "pension-deferral-en",
+    "language": "en",
+    "question": "Can international students postpone their pension payments while studying?",
+    "expectedUrl": "http://127.0.0.1:8765/pension/student-deferral.html"
+  },
+  {
+    "id": "move-in-deadline-zh",
+    "language": "zh",
+    "question": "搬到新的城市以后，要在几天之内办理迁入登记？",
+    "expectedUrl": "http://127.0.0.1:8765/city/move-in.html"
+  },
+  {
+    "id": "passport-renewal-en",
+    "language": "en",
+    "question": "How do I renew my passport?",
+    "expectedUrl": null
+  },
+  {
+    "id": "driving-licence-ja",
+    "language": "ja",
+    "question": "外国の運転免許を日本の免許に切り替えるにはどうすればいいですか？",
+    "expectedUrl": null
+  }
+]
