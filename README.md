@@ -18,43 +18,93 @@ Early development. See the [project proposal](https://docs.google.com/document/d
 ## Repository structure
 
 ```
-web/        Next.js frontend (based on vercel/chatbot)
-backend/    Python RAG pipeline: ingestion, retrieval, generation
+web/        Next.js app: chat, retrieval and answers (based on vercel/chatbot)
+ingest/     Python ingestion: fetches the sources and stores them in the database
 eval/       Test questions and evaluation scripts
 ```
 
 ## Getting started
 
-### Frontend (`web/`)
+The app runs against a local database, so nothing you do while developing affects production. You need [Node.js](https://nodejs.org) 20 or newer, [pnpm](https://pnpm.io), [Docker Desktop](https://www.docker.com/products/docker-desktop/), and Python 3.12 or newer for the sample data.
 
-The frontend needs the environment variables defined in [`web/.env.example`](web/.env.example). Never commit your `.env` or `.env.local` file, since it contains keys for the AI and authentication providers.
+### Run the app
 
-**Option A: pull variables from Vercel (recommended for team members)**
+1. Open Docker Desktop, wait until it is running, then start the database:
 
-1. Install the Vercel CLI: `npm i -g vercel`
-2. Link your local copy to the team's Vercel project: `vercel link`
-3. Download the environment variables: `vercel env pull`
+   ```bash
+   docker run -d --name waseda-db -e POSTGRES_PASSWORD=local \
+     -p 127.0.0.1:54329:5432 pgvector/pgvector:pg18
+   ```
 
-**Option B: set them manually**
+   Expected: a long container ID on the last line. "Unable to find image" is normal the first time.
 
-Copy `.env.example` to `.env.local` and fill in the values. Outside Vercel, model calls through the Vercel AI Gateway also need `AI_GATEWAY_API_KEY`.
+2. Create `web/.env.local` with these five lines:
 
-Then install dependencies, set up the database, and start the dev server:
+   ```
+   AUTH_SECRET=<output of: openssl rand -base64 32>
+   POSTGRES_URL=postgresql://postgres:local@127.0.0.1:54329/postgres
+   AI_GATEWAY_API_KEY=<your Vercel AI Gateway key>
+   AUTH_GOOGLE_ID=<Google OAuth client ID>
+   AUTH_GOOGLE_SECRET=<Google OAuth client secret>
+   ```
 
-```bash
-cd web
-pnpm install
-pnpm db:migrate   # set up the database or apply the latest changes
-pnpm dev
-```
+   Team members can ask the backend developer for the AI Gateway key and the Google OAuth client. Never commit this file or post its contents.
 
-The app runs at http://localhost:3000.
+   Sign-in uses Google and only accepts Waseda student accounts (`@akane.waseda.jp`, `@fuji.waseda.jp` and the other student subdomains). While the Google app is in testing mode, your account must also be added as a test user.
 
-**Models:** chat models are configured in `web/lib/ai/models.ts`. The template routes requests through the Vercel AI Gateway. We plan to use Gemini models, selected by evaluation.
+3. Install the dependencies and create the database tables:
 
-### Backend (`backend/`)
+   ```bash
+   cd web
+   pnpm install
+   pnpm db:migrate
+   ```
 
-Setup instructions will be added once the pipeline is in place.
+   Expected: `Migrations completed in ... ms` on the last line. Database notices above it are normal. If it says "skipping migrations", `POSTGRES_URL` is missing from `web/.env.local`.
+
+4. Start the app, and leave this terminal open:
+
+   ```bash
+   pnpm dev
+   ```
+
+5. Open http://localhost:3000, sign in with your Waseda student Google account, and send a message. The bot says it cannot find answers in the official sources, because the database is still empty.
+
+After restarting your computer, open Docker Desktop, run `docker start waseda-db`, then run `pnpm dev` from `web/`.
+
+> **Do not use `vercel env pull` for local development.** It can give you the production database URL, and `pnpm db:migrate` would then change production.
+
+### Add sample data (one-time setup)
+
+This loads made-up test pages, so answers have sources and citations. On Windows, activate the environment with `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
+
+1. In a new terminal, from the repository root, serve the test pages and leave it running:
+
+   ```bash
+   cd ingest
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   python -m http.server 8765 --bind 127.0.0.1 --directory testdata
+   ```
+
+2. In another terminal, from the repository root, load them into the database:
+
+   ```bash
+   cd ingest
+   source .venv/bin/activate
+   python ingest.py
+   ```
+
+   Expected: `9 chunks from 6 sources (mode=STORE) / 1 skipped, 0 failed`. One page is skipped on purpose.
+
+3. Ask the bot "How early can I apply to extend my period of stay?". It should answer 70 days and cite a source. Citation links only open while the server from step 1 is running.
+
+See [`ingest/README.md`](ingest/README.md) for more on ingestion, including the official sources.
+
+### Models
+
+Chat models are configured in `web/lib/ai/models.ts`, and requests go through the Vercel AI Gateway. To compare the models on the test questions, run `pnpm eval:models` from `web/` (it needs the sample data).
 
 ## Data sources and licensing
 

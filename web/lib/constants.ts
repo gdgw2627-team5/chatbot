@@ -1,5 +1,3 @@
-import { generateDummyPassword } from "./db/utils";
-
 export const isProductionEnvironment = process.env.NODE_ENV === "production";
 export const isDevelopmentEnvironment = process.env.NODE_ENV === "development";
 export const isTestEnvironment = Boolean(
@@ -8,9 +6,21 @@ export const isTestEnvironment = Boolean(
     process.env.CI_PLAYWRIGHT
 );
 
-export const guestRegex = /^guest-\d+$/;
+export const STUDENT_EMAIL_DOMAINS = [
+  "akane.waseda.jp",
+  "asagi.waseda.jp",
+  "fuji.waseda.jp",
+  "moegi.waseda.jp",
+  "ruri.waseda.jp",
+  "suou.waseda.jp",
+  "toki.waseda.jp",
+];
 
-export const DUMMY_PASSWORD = generateDummyPassword();
+export function isStudentEmail(email: string): boolean {
+  return STUDENT_EMAIL_DOMAINS.some((domain) =>
+    email.toLowerCase().endsWith(`@${domain}`)
+  );
+}
 
 export const suggestions = [
   "What's the credit limit per semester in my school?",

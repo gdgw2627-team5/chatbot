@@ -9,11 +9,6 @@ type Entitlements = {
 const DEVELOPMENT_MESSAGES_PER_HOUR = 1000;
 
 export const entitlementsByUserType: Record<UserType, Entitlements> = {
-  guest: {
-    maxMessagesPerHour: isDevelopmentEnvironment
-      ? DEVELOPMENT_MESSAGES_PER_HOUR
-      : 10,
-  },
   regular: {
     maxMessagesPerHour: isDevelopmentEnvironment
       ? DEVELOPMENT_MESSAGES_PER_HOUR

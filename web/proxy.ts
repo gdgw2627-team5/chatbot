@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { guestRegex, isDevelopmentEnvironment } from "./lib/constants";
+import { isDevelopmentEnvironment, isStudentEmail } from "./lib/constants";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -19,23 +19,25 @@ export async function proxy(request: NextRequest) {
     secureCookie: !isDevelopmentEnvironment,
   });
 
-  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const isSignedIn = isStudentEmail(token?.email ?? "");
 
-  if (!token) {
-    const redirectUrl = encodeURIComponent(new URL(request.url).pathname);
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const redirectTo = (path: string) =>
+    NextResponse.redirect(new URL(`${baseUrl}${path}`, request.url));
 
-    return NextResponse.redirect(
-      new URL(`${base}/api/auth/guest?redirectUrl=${redirectUrl}`, request.url)
-    );
+  if (isSignedIn) {
+    return pathname === "/login" ? redirectTo("/") : NextResponse.next();
   }
 
-  const isGuest = guestRegex.test(token?.email ?? "");
-
-  if (token && !isGuest && ["/login", "/register"].includes(pathname)) {
-    return NextResponse.redirect(new URL(`${base}/`, request.url));
+  if (pathname === "/login") {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  if (pathname.startsWith("/api/")) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  return redirectTo("/login");
 }
 
 export const config = {
@@ -44,7 +46,6 @@ export const config = {
     "/chat/:id",
     "/api/:path*",
     "/login",
-    "/register",
 
     "/((?!_next/static|_next/image|images/|favicon.ico|sitemap.xml|robots.txt).*)",
   ],

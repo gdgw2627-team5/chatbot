@@ -1,39 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Authentication Pages", () => {
+test.describe("Authentication", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test("login page renders correctly", async ({ page }) => {
     await page.goto("/login");
     await expect(
-      page.getByRole("heading", { name: "Welcome back" })
+      page.getByRole("heading", { name: "Sign in to Waseda Answers" })
     ).toBeVisible();
-    await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.getByLabel("Password")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Create an account" })
+      page.getByRole("button", { name: "Sign in with Google" })
     ).toBeVisible();
   });
 
-  test("register page renders correctly", async ({ page }) => {
-    await page.goto("/register");
-    await expect(
-      page.getByRole("heading", { name: "Hello there!" })
-    ).toBeVisible();
-    await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.getByLabel("Password")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-  });
-
-  test("can navigate from login to register", async ({ page }) => {
-    await page.goto("/login");
-    await page.getByRole("link", { name: "Create an account" }).click();
-    await expect(page).toHaveURL("/register");
-  });
-
-  test("can navigate from register to login", async ({ page }) => {
-    await page.goto("/register");
-    await page.getByRole("link", { name: "Sign in" }).click();
+  test("signed-out visitors are sent to the login page", async ({ page }) => {
+    await page.goto("/");
     await expect(page).toHaveURL("/login");
+  });
+
+  test("a refused sign-in shows the student account message", async ({
+    page,
+  }) => {
+    await page.goto("/login?error=AccessDenied");
+    await expect(
+      page.getByText("Waseda student Google account,")
+    ).toBeVisible();
   });
 });
