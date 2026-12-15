@@ -54,7 +54,7 @@ function PureSuggestedActions({ chatId, sendMessage }: SuggestedActionsProps) {
           }}
         >
           <Suggestion
-            className="h-auto w-full whitespace-nowrap rounded-2xl border-2 border-border bg-card px-4 py-3 text-left text-[13px] leading-relaxed text-muted-foreground transition-all duration-200 sm:whitespace-normal sm:p-4 sm:text-[14px] hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary hover:shadow-[var(--shadow-card)]"
+            className="flex h-auto w-full items-center justify-center whitespace-nowrap rounded-2xl border-2 border-border bg-card px-4 py-3 text-center text-[13px] leading-relaxed text-muted-foreground transition-all duration-200 sm:h-17 sm:whitespace-normal sm:p-4 sm:text-[14px] hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary hover:shadow-[var(--shadow-card)]"
             onClick={handleSuggestionClick}
             suggestion={suggestedAction}
           >

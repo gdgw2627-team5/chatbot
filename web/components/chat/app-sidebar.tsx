@@ -91,18 +91,18 @@ export function AppSidebar({ user }: { user: User | undefined }) {
   return (
     <>
       <Sidebar collapsible="icon" onMouseLeave={handleSidebarMouseLeave}>
-        <SidebarHeader className="pb-5 pt-6">
+        <SidebarHeader className="pb-6 pt-5">
           <SidebarMenu>
             <SidebarMenuItem className="flex flex-row items-center justify-between group-data-[collapsible=icon]:justify-center">
               <div className="group/logo relative flex items-center justify-center">
                 <SidebarMenuButton
                   asChild
-                  className="h-15 w-auto !px-2 items-center justify-center group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!px-0"
+                  className="h-15 w-auto !px-2 items-center justify-center group-data-[collapsible=icon]:!size-12 group-data-[collapsible=icon]:!px-0"
                 >
                   <Link href="/" onClick={closeMobile}>
                     <Image
                       alt="Waseda ANSWERS"
-                      className="h-15 w-auto max-w-none shrink-0 dark:hidden group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
+                      className="h-15 w-auto max-w-none shrink-0 dark:hidden group-data-[collapsible=icon]:w-12 group-data-[collapsible=icon]:h-12 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
                       height={160}
                       priority
                       src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-answers-logo.png`}
@@ -110,7 +110,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                     />
                     <Image
                       alt="Waseda ANSWERS"
-                      className="hidden h-15 w-auto max-w-none shrink-0 dark:block group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
+                      className="hidden h-15 w-auto max-w-none shrink-0 dark:block group-data-[collapsible=icon]:w-12 group-data-[collapsible=icon]:h-12 group-data-[collapsible=icon]:object-cover group-data-[collapsible=icon]:object-left"
                       height={160}
                       priority
                       src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-answers-logo-dark.png`}
@@ -120,7 +120,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                 </SidebarMenuButton>
                 <SidebarMenuButton
                   aria-label="Open sidebar"
-                  className="pointer-events-none absolute inset-0 size-8 opacity-0 group-data-[collapsible=icon]:pointer-events-auto"
+                  className="pointer-events-none absolute inset-0 size-8 opacity-0 group-data-[collapsible=icon]:!size-12 group-data-[collapsible=icon]:pointer-events-auto"
                   onClick={handleHoverOpen}
                   onMouseEnter={handleHoverOpen}
                 >
@@ -134,12 +134,12 @@ export function AppSidebar({ user }: { user: User | undefined }) {
           </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup className="pt-6">
+          <SidebarGroup className="pt-1">
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    className="h-10 justify-center rounded-xl group-data-[collapsible=icon]:mx-auto !bg-primary text-[14px] !text-primary-foreground shadow-md transition-opacity duration-150 hover:opacity-90 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0"
+                    className="h-10 justify-center rounded-xl group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!rounded-full !bg-primary text-[14px] !text-primary-foreground shadow-md transition-opacity duration-150 hover:opacity-90 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0"
                     onClick={handleNewChat}
                     tooltip="New Chat"
                   >
@@ -152,7 +152,8 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                 {user ? (
                   <SidebarMenuItem>
                     <SidebarMenuButton
-                      className="mt-2 h-10 justify-center rounded-xl group-data-[collapsible=icon]:mx-auto border-2 border-primary/80 bg-card !text-primary transition-colors duration-150 hover:!bg-primary/5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:border-0"
+                      className="mt-4 h-10 justify-center rounded-xl group-data-[collapsible=icon]:mx-auto 
+                      group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:!rounded-full border-2 border-primary/80 bg-card !text-primary transition-colors duration-150 hover:!bg-primary/5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:border-0"
                       onClick={handleShowDeleteAllDialog}
                       tooltip="Delete All Chats"
                     >

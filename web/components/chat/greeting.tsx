@@ -4,8 +4,8 @@ import Image from "next/image";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const Gem = () => (
-  <div className="relative mb-4 flex items-center justify-center">
-    <div className="absolute inset-[-45%] rounded-full bg-primary/15 blur-3xl" />
+  <div className="relative mb-6 flex items-center justify-center">
+    <div className="absolute inset-[-35%] rounded-full bg-[oklch(0.86_0.08_15/0.7)] blur-3xl" />
     <motion.div
       animate={{ y: [0, -8, 0] }}
       transition={{
@@ -16,7 +16,7 @@ const Gem = () => (
     >
       <Image
         alt=""
-        className="relative h-auto w-32 drop-shadow-[0_16px_24px_oklch(0.41_0.158_21/0.25)] md:w-40"
+        className="relative h-auto w-40 drop-shadow-[0_16px_24px_oklch(0.41_0.158_21/0.25)] md:w-40"
         height={474}
         priority
         src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-cube.webp`}
@@ -27,7 +27,7 @@ const Gem = () => (
 );
 
 export const Greeting = () => (
-  <div className="flex flex-col items-center px-4" key="overview">
+  <div className="flex flex-col items-center px-4 mt-15" key="overview">
     <motion.div
       animate={{ opacity: 1, scale: 1 }}
       initial={{ opacity: 0, scale: 0.9 }}
@@ -47,7 +47,7 @@ export const Greeting = () => (
     </motion.h1>
     <motion.p
       animate={{ opacity: 1, y: 0 }}
-      className="mt-3 text-center text-base text-muted-foreground md:text-lg"
+      className="mt-4 text-center text-base text-muted-foreground md:text-lg"
       initial={{ opacity: 0, y: 10 }}
       transition={{ delay: 0.5, duration: 0.5, ease: EASE }}
     >

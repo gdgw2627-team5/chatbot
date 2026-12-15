@@ -1,6 +1,8 @@
 "use client";
 import type { UseChatHelpers } from "@ai-sdk/react";
+import { motion } from "framer-motion";
 import { ChevronDownIcon } from "lucide-react";
+import Image from "next/image";
 import { useCallback } from "react";
 import { answerLabels, detectLanguage } from "@/lib/ai/answer-labels";
 import type { Vote } from "@/lib/db/schema";
@@ -24,7 +26,6 @@ import {
 import { useDataStream } from "./data-stream-provider";
 import { DocumentToolResult } from "./document";
 import { DocumentPreview } from "./document-preview";
-import { SparklesIcon } from "./icons";
 import { MessageActions } from "./message-actions";
 import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
@@ -421,9 +422,7 @@ const PurePreviewMessage = ({
       >
         {isAssistant && (
           <div className="flex h-[calc(13px*1.65)] shrink-0 items-center">
-            <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground ring-1 ring-border/50">
-              <SparklesIcon size={13} />
-            </div>
+            <CubeAvatar spinning={isLoading} />
           </div>
         )}
         {isAssistant ? (
@@ -436,6 +435,34 @@ const PurePreviewMessage = ({
   );
 };
 
+// Bot profile picture: the same cube as the greeting. It spins like a top
+// (around its vertical axis) while an answer is being written, then eases
+// back to the greeting pose once the answer is complete.
+const CubeAvatar = ({ spinning = false }: { spinning?: boolean }) => (
+  <div className="flex size-8 items-center justify-center [perspective:200px]">
+    <motion.div
+      animate={{ rotateY: spinning ? 360 : 0 }}
+      transition={
+        spinning
+          ? {
+              duration: 1.6,
+              ease: "linear",
+              repeat: Number.POSITIVE_INFINITY,
+            }
+          : { duration: 0.4, ease: "easeOut" }
+      }
+    >
+      <Image
+        alt=""
+        className="h-auto w-7"
+        height={474}
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/waseda-cube.webp`}
+        width={560}
+      />
+    </motion.div>
+  </div>
+);
+
 export const PreviewMessage = PurePreviewMessage;
 
 export const ThinkingMessage = () => (
@@ -446,9 +473,7 @@ export const ThinkingMessage = () => (
   >
     <div className="flex items-start gap-3">
       <div className="flex h-[calc(13px*1.65)] shrink-0 items-center">
-        <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground ring-1 ring-border/50">
-          <SparklesIcon size={13} />
-        </div>
+        <CubeAvatar spinning />
       </div>
 
       <WaitingText />
