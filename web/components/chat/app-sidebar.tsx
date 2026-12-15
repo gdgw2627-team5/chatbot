@@ -93,7 +93,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
       <Sidebar collapsible="icon" onMouseLeave={handleSidebarMouseLeave}>
         <SidebarHeader className="pb-5 pt-6">
           <SidebarMenu>
-            <SidebarMenuItem className="flex flex-row items-center justify-between">
+            <SidebarMenuItem className="flex flex-row items-center justify-between group-data-[collapsible=icon]:justify-center">
               <div className="group/logo relative flex items-center justify-center">
                 <SidebarMenuButton
                   asChild
@@ -139,23 +139,25 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    className="h-10 justify-center rounded-xl !bg-primary text-[14px] !text-primary-foreground shadow-md transition-opacity duration-150 hover:opacity-90 group-data-[collapsible=icon]:justify-start"
+                    className="h-10 justify-center rounded-xl group-data-[collapsible=icon]:mx-auto !bg-primary text-[14px] !text-primary-foreground shadow-md transition-opacity duration-150 hover:opacity-90 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0"
                     onClick={handleNewChat}
                     tooltip="New Chat"
                   >
                     <PlusIcon className="!size-5" />
-                    <span className="font-medium">New chat</span>
+                    <span className="font-medium group-data-[collapsible=icon]:hidden">
+                      New chat
+                    </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 {user ? (
                   <SidebarMenuItem>
                     <SidebarMenuButton
-                      className="mt-2 h-10 justify-center rounded-xl border-2 border-primary/80 bg-card !text-primary transition-colors duration-150 hover:!bg-primary/5 group-data-[collapsible=icon]:justify-start group-data-[collapsible=icon]:border-0"
+                      className="mt-2 h-10 justify-center rounded-xl group-data-[collapsible=icon]:mx-auto border-2 border-primary/80 bg-card !text-primary transition-colors duration-150 hover:!bg-primary/5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:border-0"
                       onClick={handleShowDeleteAllDialog}
                       tooltip="Delete All Chats"
                     >
                       <TrashIcon className="!size-5" />
-                      <span className="text-[14px] font-medium">
+                      <span className="text-[14px] font-medium group-data-[collapsible=icon]:hidden">
                         Delete all
                       </span>
                     </SidebarMenuButton>
