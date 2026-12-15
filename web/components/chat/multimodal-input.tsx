@@ -44,6 +44,7 @@ import {
   type ModelCapabilities,
 } from "@/lib/ai/models";
 import type { Attachment, ChatMessage, VisibilityType } from "@/lib/types";
+import { useUiText } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import {
   PromptInput,
@@ -55,6 +56,7 @@ import {
 import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { StopIcon } from "./icons";
+import { LanguageButton } from "./language-button";
 import { PreviewAttachment } from "./preview-attachment";
 import {
   type SlashCommand,
@@ -111,6 +113,7 @@ function PureMultimodalInput({
   const router = useRouter();
   const { setTheme, resolvedTheme } = useTheme();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const text = useUiText();
   const { width } = useWindowSize();
   const hasAutoFocused = useRef(false);
   useEffect(() => {
@@ -524,9 +527,7 @@ function PureMultimodalInput({
           data-testid="multimodal-input"
           onChange={handleInput}
           onKeyDown={handleTextareaKeyDown}
-          placeholder={
-            editingMessage ? "Edit your message..." : "Ask me anything..."
-          }
+          placeholder={editingMessage ? text.editPlaceholder : text.placeholder}
           ref={textareaRef}
           value={input}
         />
@@ -538,24 +539,27 @@ function PureMultimodalInput({
             />
           </PromptInputTools>
 
-          {status === "submitted" ? (
-            <StopButton setMessages={setMessages} stop={stop} />
-          ) : (
-            <PromptInputSubmit
-              className={cn(
-                "size-11 rounded-full bg-gradient-to-br from-[oklch(0.32_0.12_21)] to-[oklch(0.58_0.2_25)] text-primary-foreground shadow-md transition-all duration-200",
-                input.trim()
-                  ? "hover:opacity-90 active:scale-95"
-                  : "cursor-not-allowed disabled:opacity-80"
-              )}
-              data-testid="send-button"
-              disabled={!input.trim() || uploadQueue.length > 0}
-              status={status}
-              variant="secondary"
-            >
-              <SendIcon className="size-5 -translate-x-px translate-y-px" />
-            </PromptInputSubmit>
-          )}
+          <div className="flex items-center gap-2">
+            <LanguageButton />
+            {status === "submitted" ? (
+              <StopButton setMessages={setMessages} stop={stop} />
+            ) : (
+              <PromptInputSubmit
+                className={cn(
+                  "size-11 rounded-full bg-gradient-to-br from-[oklch(0.32_0.12_21)] to-[oklch(0.58_0.2_25)] text-primary-foreground shadow-md transition-all duration-200",
+                  input.trim()
+                    ? "hover:opacity-90 active:scale-95"
+                    : "cursor-not-allowed disabled:opacity-80"
+                )}
+                data-testid="send-button"
+                disabled={!input.trim() || uploadQueue.length > 0}
+                status={status}
+                variant="secondary"
+              >
+                <SendIcon className="size-5 -translate-x-px translate-y-px" />
+              </PromptInputSubmit>
+            )}
+          </div>
         </PromptInputFooter>
       </PromptInput>
 

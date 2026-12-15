@@ -3,8 +3,8 @@
 import type { UseChatHelpers } from "@ai-sdk/react";
 import { motion } from "framer-motion";
 import { memo, useCallback } from "react";
-import { suggestions } from "@/lib/constants";
 import type { ChatMessage, VisibilityType } from "@/lib/types";
+import { useUiText } from "@/lib/ui-language";
 import { Suggestion } from "../ai-elements/suggestion";
 
 type SuggestedActionsProps = {
@@ -14,7 +14,7 @@ type SuggestedActionsProps = {
 };
 
 function PureSuggestedActions({ chatId, sendMessage }: SuggestedActionsProps) {
-  const suggestedActions = suggestions;
+  const suggestedActions = useUiText().suggestions;
   const handleSuggestionClick = useCallback(
     (suggestion: string) => {
       window.history.pushState(

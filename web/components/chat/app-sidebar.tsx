@@ -28,6 +28,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useUiText } from "@/lib/ui-language";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,6 +43,7 @@ import {
 export function AppSidebar({ user }: { user: User | undefined }) {
   const router = useRouter();
   const { open, setOpen, setOpenMobile } = useSidebar();
+  const text = useUiText();
   const openedByHoverRef = useRef(false);
   const { mutate } = useSWRConfig();
   const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
@@ -145,7 +147,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                   >
                     <PlusIcon className="!size-5" />
                     <span className="font-medium group-data-[collapsible=icon]:hidden">
-                      New chat
+                      {text.newChat}
                     </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -159,7 +161,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                     >
                       <TrashIcon className="!size-5" />
                       <span className="text-[14px] font-medium group-data-[collapsible=icon]:hidden">
-                        Delete all
+                        {text.deleteAll}
                       </span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

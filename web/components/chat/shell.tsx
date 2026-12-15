@@ -18,6 +18,7 @@ import {
   useArtifactSelector,
 } from "@/hooks/use-artifact";
 import type { Attachment, ChatMessage } from "@/lib/types";
+import { useUiText } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { Artifact } from "./artifact";
 import { ChatHeader } from "./chat-header";
@@ -27,6 +28,7 @@ import { Messages } from "./message-list";
 import { MultimodalInput } from "./multimodal-input";
 
 export function ChatShell() {
+  const uiText = useUiText();
   const {
     chatId,
     messages,
@@ -162,8 +164,7 @@ export function ChatShell() {
               )}
             </div>
             <div className="pb-4 text-center text-muted-foreground/80 text-sm">
-              Waseda ANSWERS is AI and can make mistakes. Always verify
-              important information.
+              {uiText.disclaimer}
             </div>
           </div>
         </div>

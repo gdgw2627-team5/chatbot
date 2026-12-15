@@ -7,6 +7,7 @@ import { useCallback } from "react";
 import { answerLabels, detectLanguage } from "@/lib/ai/answer-labels";
 import type { Vote } from "@/lib/db/schema";
 import type { ChatMessage } from "@/lib/types";
+import { useUiText } from "@/lib/ui-language";
 import { cn, getTextFromMessage, sanitizeText } from "@/lib/utils";
 import { MessageContent, MessageResponse } from "../ai-elements/message";
 import { Shimmer } from "../ai-elements/shimmer";
@@ -35,7 +36,8 @@ const CITATION_PATTERN: RegExp = /\[\[(\d+)\]\]/g;
 
 function WaitingText() {
   const { waitingStatus } = useDataStream();
-  const waitingText = waitingStatus?.message ?? "Waiting...";
+  const { waiting } = useUiText();
+  const waitingText = waitingStatus?.message ?? waiting;
 
   return (
     <div className="flex min-h-[calc(13px*1.65)] min-w-0 items-center text-[13px] leading-[1.65]">
