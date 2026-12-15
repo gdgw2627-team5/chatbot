@@ -97,11 +97,11 @@ async function testQuestion(
         prompt: question.question,
       })
     ).text;
-  } catch (err) {
-    console.log(`${question.id}: skipping question (${err})`);
+  } catch (error) {
+    console.log(`${question.id}: skipping question (${error})`);
     return {
       answer: null,
-      error: `${err}`,
+      error: `${error}`,
       matchingLanguage: null,
       model: chatModelId,
       questionId: question.id,
@@ -194,8 +194,8 @@ async function main(): Promise<void> {
     }
     console.log(`Saved to ${resultsPath}`);
     process.exit(0);
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    console.error(error);
     process.exit(1);
   }
 }

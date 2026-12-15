@@ -6,6 +6,7 @@ export const authConfig = {
   basePath: "/api/auth",
   callbacks: {},
   pages: {
+    error: `${base}/login`,
     newUser: `${base}/`,
     signIn: `${base}/login`,
   },

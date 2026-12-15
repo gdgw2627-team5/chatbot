@@ -5,6 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * https://github.com/motdotla/dotenv
  */
 import { config } from "dotenv";
+import { SIGNED_IN_STATE } from "./tests/helpers";
 
 config({
   path: ".env.local",
@@ -34,10 +35,16 @@ export default defineConfig({
   /* Configure projects */
   projects: [
     {
+      name: "setup",
+      testMatch: /auth\.setup\.ts/,
+    },
+    {
+      dependencies: ["setup"],
       name: "e2e",
       testMatch: /e2e\/.*.test.ts/,
       use: {
         ...devices["Desktop Chrome"],
+        storageState: SIGNED_IN_STATE,
       },
     },
 

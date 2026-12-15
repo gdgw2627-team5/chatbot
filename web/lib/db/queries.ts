@@ -19,7 +19,6 @@ import postgres from "postgres";
 import type { ArtifactKind } from "@/components/chat/artifact";
 import type { VisibilityType } from "@/lib/types";
 import { ChatbotError } from "../errors";
-import { generateUUID } from "../utils";
 import {
   type Chat,
   chat,
@@ -30,44 +29,31 @@ import {
   type Suggestion,
   stream,
   suggestion,
-  type User,
   user,
   vote,
 } from "./schema";
-import { generateHashedPassword } from "./utils";
 
 const client = postgres(process.env.POSTGRES_URL ?? "");
 const db = drizzle(client);
 
-export async function getUser(email: string): Promise<User[]> {
+export async function findOrCreateUser(email: string): Promise<string> {
+  const normalizedEmail = email.toLowerCase();
   try {
-    return await db.select().from(user).where(eq(user.email, email));
-  } catch (error) {
-    throw new ChatbotError("bad_request:database", { cause: error });
-  }
-}
-
-export async function createUser(email: string, password: string) {
-  const hashedPassword = generateHashedPassword(password);
-
-  try {
-    return await db.insert(user).values({ email, password: hashedPassword });
-  } catch (error) {
-    throw new ChatbotError("bad_request:database", {
-      cause: error,
-    });
-  }
-}
-
-export async function createGuestUser() {
-  const email = `guest-${Date.now()}`;
-  const password = generateHashedPassword(generateUUID());
-
-  try {
-    return await db.insert(user).values({ email, password }).returning({
-      email: user.email,
-      id: user.id,
-    });
+    const [existingUser] = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.email, normalizedEmail));
+    if (existingUser) {
+      return existingUser.id;
+    }
+    const [newUser] = await db
+      .insert(user)
+      .values({
+        email: normalizedEmail,
+        emailVerified: true,
+      })
+      .returning({ id: user.id });
+    return newUser.id;
   } catch (error) {
     throw new ChatbotError("bad_request:database", { cause: error });
   }
