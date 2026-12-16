@@ -4,6 +4,7 @@ export type ErrorType =
   | "forbidden"
   | "not_found"
   | "rate_limit"
+  | "daily_limit"
   | "offline";
 
 export type Surface =
@@ -98,6 +99,8 @@ export function getMessageByErrorCode(errorCode: ErrorCode): string {
 
     case "rate_limit:chat":
       return "You've reached the message limit. Come back in 1 hour to continue chatting.";
+    case "daily_limit:chat":
+      return "You've reached the daily message limit. Please try again later.";
     case "not_found:chat":
       return "The requested chat was not found. Please check the chat ID and try again.";
     case "forbidden:chat":
@@ -132,6 +135,7 @@ function getStatusCodeByType(type: ErrorType) {
     case "not_found":
       return 404;
     case "rate_limit":
+    case "daily_limit":
       return 429;
     case "offline":
       return 503;
