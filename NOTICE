@@ -1,0 +1,13 @@
+Waseda Answers
+Unofficial chatbot for Waseda University students. Not affiliated with or
+endorsed by Waseda University or Google LLC.
+
+This project includes third-party material that is not covered by the
+Apache License, Version 2.0:
+
+web/public/images/google-g.svg
+  The Google "G" logo is a trademark of Google LLC. It is taken from Google's
+  official Sign in with Google assets and used in accordance with the
+  Sign in with Google branding guidelines:
+  https://developers.google.com/identity/branding-guidelines
+  No rights to Google's trademarks are granted by this project's license.
