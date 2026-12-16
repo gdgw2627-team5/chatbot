@@ -1,44 +1,122 @@
 [
   {
-    "id": "stay-extension-when-en",
+    "id": "english-transcript-en",
     "language": "en",
-    "question": "How early can I apply to extend my period of stay?",
-    "expectedUrl": "http://127.0.0.1:8765/immigration/stay-extension.html"
-  },
-  {
-    "id": "stay-extension-fee-ja",
-    "language": "ja",
-    "question": "滞在期間を1年更新したいです。オンラインで申請すると手数料はいくらですか？",
-    "expectedUrl": "http://127.0.0.1:8765/immigration/stay-extension.html"
-  },
-  {
-    "id": "side-job-hours-ko",
-    "language": "ko",
-    "question": "학기 중에 아르바이트를 일주일에 몇 시간까지 할 수 있나요?",
-    "expectedUrl": "http://127.0.0.1:8765/immigration/side-job.html"
-  },
-  {
-    "id": "pension-deferral-en",
-    "language": "en",
-    "question": "Can international students postpone their pension payments while studying?",
-    "expectedUrl": "http://127.0.0.1:8765/pension/student-deferral.html"
-  },
-  {
-    "id": "move-in-deadline-zh",
-    "language": "zh",
-    "question": "搬到新的城市以后，要在几天之内办理迁入登记？",
-    "expectedUrl": "http://127.0.0.1:8765/city/move-in.html"
-  },
-  {
-    "id": "passport-renewal-en",
-    "language": "en",
-    "question": "How do I renew my passport?",
+    "question": "How do I get an English transcript, and how long does it take?",
     "expectedUrl": null
   },
   {
-    "id": "driving-licence-ja",
+    "id": "spring-registration-period-en",
+    "language": "en",
+    "question": "When is the course registration period for the spring semester?",
+    "expectedUrl": null
+  },
+  {
+    "id": "gpa-calculation-en",
+    "language": "en",
+    "question": "How is GPA calculated at Waseda?",
+    "expectedUrl": null
+  },
+  {
+    "id": "tuition-reduction-scholarship-en",
+    "language": "en",
+    "question": "How do I apply for a tuition reduction or scholarship as an international student?",
+    "expectedUrl": null
+  },
+  {
+    "id": "fse-max-credits-en",
+    "language": "en",
+    "question": "Maximum credits per semester in the School of Fundamental Science and Engineering",
+    "expectedUrl": null
+  },
+  {
+    "id": "fse-masters-credits-en",
+    "language": "en",
+    "question": "Credits needed for the Graduate School of Fundamental Science and Engineering master's program",
+    "expectedUrl": null
+  },
+  {
+    "id": "sils-pse-courses-en",
+    "language": "en",
+    "question": "Can SILS students take School of Political Science and Economics courses?",
+    "expectedUrl": null
+  },
+  {
+    "id": "commerce-missed-registration-en",
+    "language": "en",
+    "question": "What happens if I miss the course registration deadline in the School of Commerce?",
+    "expectedUrl": null
+  },
+  {
+    "id": "residence-card-renewal-en",
+    "language": "en",
+    "question": "How do I renew my residence card, and does Waseda need to give me documents?",
+    "expectedUrl": null
+  },
+  {
+    "id": "re-entry-permit-en",
+    "language": "en",
+    "question": "Do I need a re-entry permit when going home for summer break?",
+    "expectedUrl": null
+  },
+  {
+    "id": "part-time-work-permission-en",
+    "language": "en",
+    "question": "How do I get permission to work part-time, and how many hours can I work?",
+    "expectedUrl": null
+  },
+  {
+    "id": "shinjuku-address-registration-en",
+    "language": "en",
+    "question": "Where do I register my address after moving to Shinjuku, and what do I bring?",
+    "expectedUrl": null
+  },
+  {
+    "id": "national-health-insurance-en",
+    "language": "en",
+    "question": "Do I have to join National Health Insurance, and how much does it cost?",
+    "expectedUrl": null
+  },
+  {
+    "id": "national-pension-en",
+    "language": "en",
+    "question": "Do students have to pay the national pension?",
+    "expectedUrl": null
+  },
+  {
+    "id": "apartment-no-guarantor-en",
+    "language": "en",
+    "question": "How do I find an apartment near Waseda without a Japanese guarantor?",
+    "expectedUrl": null
+  },
+  {
+    "id": "earthquake-on-campus-en",
+    "language": "en",
+    "question": "What should I do if a big earthquake happens while I'm on campus?",
+    "expectedUrl": null
+  },
+  {
+    "id": "email-student-id-before-arrival-en",
+    "language": "en",
+    "question": "When do I get my Waseda email and student ID before arriving?",
+    "expectedUrl": null
+  },
+  {
+    "id": "registration-period-ja",
     "language": "ja",
-    "question": "外国の運転免許を日本の免許に切り替えるにはどうすればいいですか？",
+    "question": "履修登録の期間はいつですか？",
+    "expectedUrl": null
+  },
+  {
+    "id": "part-time-work-permission-zh",
+    "language": "zh",
+    "question": "留学生在日本打工需要申请什么许可？",
+    "expectedUrl": null
+  },
+  {
+    "id": "national-health-insurance-ko",
+    "language": "ko",
+    "question": "외국인 유학생은 국민건강보험에 꼭 가입해야 하나요?",
     "expectedUrl": null
   }
 ]
