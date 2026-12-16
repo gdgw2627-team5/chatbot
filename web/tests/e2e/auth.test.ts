@@ -9,7 +9,7 @@ test.describe("Authentication", () => {
       page.getByRole("heading", { name: "Sign in to Waseda Answers" })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sign in with Google" })
+      page.getByRole("button", { name: "Continue with Google" })
     ).toBeVisible();
   });
 
