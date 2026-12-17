@@ -107,12 +107,16 @@ export async function POST(request: Request) {
 
     const userType: UserType = session.user.type;
 
-    const messageCount = await getMessageCountByUserId({
-      differenceInHours: 1,
-      id: session.user.id,
-    });
+    const entitlements = entitlementsByUserType[userType];
+    const [messagesLastHour, messagesLastDay] = await Promise.all([
+      getMessageCountByUserId({ differenceInHours: 1, id: session.user.id }),
+      getMessageCountByUserId({ differenceInHours: 24, id: session.user.id }),
+    ]);
 
-    if (messageCount > entitlementsByUserType[userType].maxMessagesPerHour) {
+    if (messagesLastDay >= entitlements.maxMessagesPerDay) {
+      return new ChatbotError("daily_limit:chat").toResponse();
+    }
+    if (messagesLastHour >= entitlements.maxMessagesPerHour) {
       return new ChatbotError("rate_limit:chat").toResponse();
     }
 
