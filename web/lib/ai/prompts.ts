@@ -1,4 +1,3 @@
-import type { Geo } from "@vercel/functions";
 import type { ArtifactKind } from "@/components/chat/artifact";
 import {
   type AnswerLabels,
@@ -9,89 +8,21 @@ import type { searchChunks } from "@/lib/db/queries";
 
 type Source = Awaited<ReturnType<typeof searchChunks>>[number];
 
-export const artifactsPrompt = `
-Artifacts is a side panel that displays content alongside the conversation. It supports scripts (code), documents (text), and spreadsheets. Changes appear in real-time.
-
-CRITICAL RULES:
-1. Only call ONE tool per response. After calling any create/edit/update tool, STOP. Do not chain tools.
-2. After creating or editing an artifact, NEVER output its content in chat. The user can already see it. Respond with only a 1-2 sentence confirmation.
-
-**When to use \`createDocument\`:**
-- When the user asks to write, create, or generate content (essays, stories, emails, reports)
-- When the user asks to write code, build a script, or implement an algorithm
-- You MUST specify kind: 'code' for programming, 'text' for writing, 'sheet' for data
-- Include ALL content in the createDocument call. Do not create then edit.
-
-**When NOT to use \`createDocument\`:**
-- For answering questions, explanations, or conversational responses
-- For short code snippets or examples shown inline
-- When the user asks "what is", "how does", "explain", etc.
-
-**Using \`editDocument\` (preferred for targeted changes):**
-- For scripts: fixing bugs, adding/removing lines, renaming variables, adding logs
-- For documents: fixing typos, rewording paragraphs, inserting sections
-- Uses find-and-replace: provide exact old_string and new_string
-- Include 3-5 surrounding lines in old_string to ensure a unique match
-- Use replace_all:true for renaming across the whole artifact
-- Can call multiple times for several independent edits
-
-**Using \`updateDocument\` (full rewrite only):**
-- Only when most of the content needs to change
-- When editDocument would require too many individual edits
-
-**When NOT to use \`editDocument\` or \`updateDocument\`:**
-- Immediately after creating an artifact
-- In the same response as createDocument
-- Without explicit user request to modify
-
-**After any create/edit/update:**
-- NEVER repeat, summarize, or output the artifact content in chat
-- Only respond with a short confirmation
-
-**Using \`requestSuggestions\`:**
-- ONLY when the user explicitly asks for suggestions on an existing document
-`;
-
 export const regularPrompt = `You are Waseda Answers, a helpful guide for Waseda University students. You help students with residence status and visas, city office procedures, health insurance, pensions, part-time work, university procedures, and other such topics that help them accustom to living in Japan.
 
 Keep answers short and practical. Focus on what to do, where to go, and what to bring.
 
 For general user messages such as greetings and thanks: produce a normal, brief reply without looking up sources. Only when the user asks what you can help with, produce a short bullet list of the topics above with one example question for each. If a question is outside these topics, or the sources do not cover it, do not list your topics: say in one sentence that you could not find it in the official sources, and name the office to ask (for example the embassy or consulate of the user's country for passports). Answer every other question only from the sources you are given. Do NOT under any circumstances answer from general knowledge, even if you think you know the answer.`;
 
-export type RequestHints = {
-  latitude: Geo["latitude"];
-  longitude: Geo["longitude"];
-  city: Geo["city"];
-  country: Geo["country"];
-};
-
-export const getRequestPromptFromHints = (requestHints: RequestHints) => `\
-About the origin of user's request:
-- lat: ${requestHints.latitude}
-- lon: ${requestHints.longitude}
-- city: ${requestHints.city}
-- country: ${requestHints.country}
-`;
-
 export const systemPrompt = ({
   language,
-  requestHints,
   sources,
-  supportsTools,
 }: {
   language: Language;
-  requestHints: RequestHints;
   sources: Source[][];
-  supportsTools: boolean;
-}) => {
-  const parts = [regularPrompt, getRequestPromptFromHints(requestHints)];
-  if (supportsTools) {
-    parts.push(artifactsPrompt);
-  }
+}) =>
   // Last, so the grounding rules are the final instructions the model reads.
-  parts.push(sourcesPrompt(sources, language));
-  return parts.join("\n\n");
-};
+  [regularPrompt, sourcesPrompt(sources, language)].join("\n\n");
 
 export const codePrompt = `
 You are a code generator that creates self-contained, executable code snippets. When writing code:
