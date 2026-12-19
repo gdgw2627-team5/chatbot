@@ -53,18 +53,18 @@ def build_chunks(fetcher: Fetcher, source: Source):
 def process_source(
     fetcher: Fetcher,
     source: Source,
-    conn: psycopg.Connection | None,
+    db_connection: psycopg.Connection | None,
     api_key: str,
 ) -> SourceResult:
-    """Fetch and chunk one source, then embed and store it unless conn is None."""
+    """Fetch and chunk one source, then embed and store it if connected."""
     last_updated, chunks = build_chunks(fetcher, source)
-    if conn is None:
+    if db_connection is None:
         return SourceResult(last_updated, chunks)
-    known = store.existing_hashes(conn, [chunk.hash for chunk in chunks])
+    known = store.existing_hashes(db_connection, [chunk.hash for chunk in chunks])
     new = [chunk for chunk in chunks if chunk.hash not in known]
     vectors = embed([chunk.text for chunk in new], api_key)
     deleted = store.replace_source(
-        conn,
+        db_connection,
         source,
         last_updated,
         chunks,
@@ -92,12 +92,35 @@ def _print_result(
             print(f"----- chunk {index} -----\n{chunk.text}")
 
 
-def _connect(allow_remote: bool, dummy: bool) -> tuple[psycopg.Connection, str]:
-    api_key = config.setting("AI_GATEWAY_API_KEY")
-    database_url = config.setting("POSTGRES_URL")
-    if not api_key or not database_url:
-        raise store.StoreError("AI_GATEWAY_API_KEY and POSTGRES_URL are required")
-    return store.connect(database_url, allow_remote, dummy), api_key
+def _required_setting(name: str) -> str:
+    value = config.setting(name)
+    if not value:
+        raise store.StoreError(f"{name} is required")
+    return value
+
+
+def find_removed_pages(
+    db_connection: psycopg.Connection, sources: list[Source]
+) -> dict[str, int]:
+    """Chunk counts of stored URLs that are not in the sources file."""
+    stored = store.page_counts(db_connection)
+    removed = {url: stored[url] for url in stored.keys() - {s.url for s in sources}}
+    if stored and len(removed) == len(stored):
+        raise store.StoreError(
+            "refusing to prune: no page in the database is in this sources file. "
+            "Check --sources; if it is right, run once without --prune first."
+        )
+    return dict(sorted(removed.items()))
+
+
+def _prune(db_connection: psycopg.Connection, removed: dict[str, int], mode: RunMode):
+    if mode is RunMode.STORE and removed:
+        store.delete_pages(db_connection, list(removed))
+    verb = "pruned" if mode is RunMode.STORE else "would prune"
+    for url, count in removed.items():
+        print(f"{verb}: {count} chunks  {url}")
+    if not removed:
+        print("nothing to prune")
 
 
 def main() -> int:
@@ -112,18 +135,30 @@ def main() -> int:
     parser.add_argument(
         "--allow-remote-db",
         action="store_true",
-        help="permit writing to a database that is not on this machine",
+        help="permit using a database that is not on this machine",
+    )
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        help="delete stored pages that are not in the sources file; "
+        "with --dry-run, only list them",
     )
     args = parser.parse_args()
     mode = RunMode.PREVIEW if args.dry_run else RunMode.STORE
 
     try:
         sources, dummy = load_sources(args.sources)
-        conn, api_key = (
-            (None, "")
-            if mode is RunMode.PREVIEW
-            else _connect(args.allow_remote_db, dummy)
+        api_key = (
+            _required_setting("AI_GATEWAY_API_KEY") if mode is RunMode.STORE else ""
         )
+        db_connection = None
+        removed: dict[str, int] = {}
+        if mode is RunMode.STORE or args.prune:
+            db_connection = store.connect(
+                _required_setting("POSTGRES_URL"), args.allow_remote_db, dummy
+            )
+            if args.prune:
+                removed = find_removed_pages(db_connection, sources)
     except (OSError, TypeError, ValueError, yaml.YAMLError, store.StoreError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
@@ -132,7 +167,12 @@ def main() -> int:
     total = done = failed = skipped = 0
     for source in sources:
         try:
-            result = process_source(fetcher, source, conn, api_key)
+            result = process_source(
+                fetcher,
+                source,
+                db_connection if mode is RunMode.STORE else None,
+                api_key,
+            )
             _print_result(source, result, mode, args.show_chunks)
             total += len(result.chunks)
             done += 1
@@ -142,12 +182,21 @@ def main() -> int:
         except IngestError as error:
             failed += 1
             print(f"FAILED:  {source.url}: {error}")
-            if conn is not None and conn.closed:
+            if db_connection is not None and db_connection.closed:
                 print("stopping: the database connection was lost")
                 break
 
-    if conn is not None:
-        conn.close()
+    if args.prune and db_connection is not None:
+        if failed:
+            print("not pruning: some sources failed")
+        else:
+            try:
+                _prune(db_connection, removed, mode)
+            except store.StoreError as error:
+                failed += 1
+                print(f"FAILED:  prune: {error}")
+    if db_connection is not None:
+        db_connection.close()
     print(
         f"\n{total} chunks from {done} sources (mode={mode.name}) / "
         f"{skipped} skipped, {failed} failed"

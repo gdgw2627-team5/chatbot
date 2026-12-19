@@ -96,7 +96,13 @@ Read the notes at the top of `sources.official.yaml` first.
   characters otherwise). Short pages give one smaller chunk.
 - **Re-running:** unchanged chunks are not embedded again. For each page that
   was fetched successfully, rows that no longer match are deleted. Removing a
-  page from the sources file does **not** delete its rows.
+  page from the sources file does **not** delete its rows unless you pass
+  `--prune`.
+- **Pruning:** `--prune` ingests as usual, then deletes the rows of every page
+  that is not in the sources file. Nothing is pruned if any source failed, or if
+  the file shares no page with the database (probably the wrong file). Add
+  `--dry-run` to list the pages first; this reads the database, so it needs
+  `POSTGRES_URL`, and `--allow-remote-db` if that is not on your machine.
 - **`source_updated_at`:** filled only when the page shows one unambiguous "last
   updated" date.
 
