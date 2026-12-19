@@ -20,6 +20,7 @@ export async function generateTitleFromUserMessage({
     providerOptions: {
       gateway: { order: titleModel.gatewayOrder },
     },
+    telemetry: { recordInputs: false, recordOutputs: false },
   });
   return text
     .replace(/^[#*"\s]+/, "")
