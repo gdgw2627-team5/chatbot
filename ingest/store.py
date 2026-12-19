@@ -83,6 +83,24 @@ def existing_hashes(conn: psycopg.Connection, hashes: list[str]) -> set[str]:
         return {row[0] for row in rows}
 
 
+def page_counts(conn: psycopg.Connection) -> dict[str, int]:
+    """How many chunks each stored URL has."""
+    with _database_errors():
+        rows = conn.execute(
+            "SELECT source_url, count(*) FROM chunks"
+            " GROUP BY source_url ORDER BY source_url"
+        )
+        return dict(rows.fetchall())
+
+
+def delete_pages(conn: psycopg.Connection, urls: list[str]) -> int:
+    """Delete every chunk of these URLs. Returns how many rows were deleted."""
+    with _database_errors():
+        return conn.execute(
+            "DELETE FROM chunks WHERE source_url = ANY(%s)", (urls,)
+        ).rowcount
+
+
 def replace_source(
     conn: psycopg.Connection,
     source: Source,
