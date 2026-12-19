@@ -78,14 +78,7 @@ async function testQuestion(
 
   const modelInstructions = systemPrompt({
     language: question.language,
-    requestHints: {
-      city: undefined,
-      country: undefined,
-      latitude: undefined,
-      longitude: undefined,
-    },
     sources,
-    supportsTools: false,
   });
 
   let answer: string;
