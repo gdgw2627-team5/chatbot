@@ -11,7 +11,6 @@ import { checkBotId } from "botid/server";
 import { after } from "next/server";
 import { createResumableStreamContext } from "resumable-stream";
 import { auth, type UserType } from "@/app/(auth)/auth";
-import { detectLanguage } from "@/lib/ai/answer-labels";
 import { entitlementsByUserType } from "@/lib/ai/entitlements";
 import { generateTitleFromUserMessage } from "@/lib/ai/generate-title";
 import {
@@ -40,11 +39,7 @@ import type { DBMessage } from "@/lib/db/schema";
 import { ChatbotError } from "@/lib/errors";
 import { checkIpRateLimit } from "@/lib/ratelimit";
 import type { ChatMessage, WaitingStatusData } from "@/lib/types";
-import {
-  convertToUIMessages,
-  generateUUID,
-  getTextFromMessage,
-} from "@/lib/utils";
+import { convertToUIMessages, generateUUID } from "@/lib/utils";
 import { type PostRequestBody, postRequestBodySchema } from "./schema";
 
 export const maxDuration = 60;
@@ -194,10 +189,6 @@ export async function POST(request: Request) {
       getCapabilities(),
       retrieveSources(uiMessages),
     ]);
-    const lastUserMessage = uiMessages.findLast((m) => m.role === "user");
-    const language = detectLanguage(
-      lastUserMessage ? getTextFromMessage(lastUserMessage) : ""
-    );
     const capabilities = modelCapabilities[chatModel];
     const isReasoningModel = capabilities?.reasoning === true;
 
@@ -279,7 +270,7 @@ export async function POST(request: Request) {
         };
 
         const result = streamText({
-          instructions: systemPrompt({ language, sources }),
+          instructions: systemPrompt({ sources }),
           messages: modelMessages,
           model: getLanguageModel(chatModel),
           onAbort() {
