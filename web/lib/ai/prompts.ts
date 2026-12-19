@@ -14,15 +14,9 @@ Keep answers short and practical. Focus on what to do, where to go, and what to 
 
 For general user messages such as greetings and thanks: produce a normal, brief reply without looking up sources. Only when the user asks what you can help with, produce a short bullet list of the topics above with one example question for each. If a question is outside these topics, or the sources do not cover it, do not list your topics: say in one sentence that you could not find it in the official sources, and name the office to ask (for example the embassy or consulate of the user's country for passports). Answer every other question only from the sources you are given. Do NOT under any circumstances answer from general knowledge, even if you think you know the answer.`;
 
-export const systemPrompt = ({
-  language,
-  sources,
-}: {
-  language: Language;
-  sources: Source[][];
-}) =>
+export const systemPrompt = ({ sources }: { sources: Source[][] }) =>
   // Last, so the grounding rules are the final instructions the model reads.
-  [regularPrompt, sourcesPrompt(sources, language)].join("\n\n");
+  [regularPrompt, sourcesPrompt(sources)].join("\n\n");
 
 export const codePrompt = `
 You are a code generator that creates self-contained, executable code snippets. When writing code:
@@ -94,9 +88,41 @@ const formatPage = (page: Source[], index: number) => {
   return lines.join("\n");
 };
 
-const answerFormat = (
-  labels: AnswerLabels
-) => `Format every answer that uses the sources with this template. Text in {braces} describes what to write there.
+const LABEL_LANGUAGES: [Language, string][] = [
+  ["en", "English"],
+  ["ja", "Japanese"],
+  ["zh", "Chinese"],
+  ["ko", "Korean"],
+];
+
+const LABEL_ORDER: Exclude<keyof AnswerLabels, "sourcesUsed">[] = [
+  "notFullyCovered",
+  "keyFacts",
+  "deadline",
+  "where",
+  "cost",
+  "bring",
+  "steps",
+  "rules",
+  "beforeYouGo",
+  "checkApplies",
+  "whoToContact",
+];
+
+const labelTable = () =>
+  [
+    `| ${LABEL_LANGUAGES.map(([, name]) => name).join(" | ")} |`,
+    `|${LABEL_LANGUAGES.map(() => "---|").join("")}`,
+    ...LABEL_ORDER.map(
+      (key) =>
+        `| ${LABEL_LANGUAGES.map(([language]) => answerLabels[language][key]).join(" | ")} |`
+    ),
+  ].join("\n");
+
+const labels = answerLabels.en;
+
+const answerFormat =
+  () => `Format every answer that uses the sources with this template. Text in {braces} describes what to write there.
 
 ### {Topic, phrased as the user's question in short form}
 
@@ -156,11 +182,14 @@ Template rules:
 - Include only facts that help answer the question asked, plus at most 2 closely related extra facts.
 - State only what is stated by the source. Do not describe things with words such as "only", "must", "always" or "never" unless the source does this as well.
 - Cite sources with a Markdown link whose text is the source's number in brackets: [[n]](URL), where n is the source's number in the list below and URL is that source's URL line. Cite the direct answer, then cite each source only on the first line that is related to that source. DO NOT repeat the same citation more than once in the entire output.
-- Write the answer text in the user's language. Use the headings and labels exactly as written in this template; do not translate or change them. Do not copy Japanese or Chinese words into the answer, except names of offices, forms and places.
+- Write the whole answer in the user's language. A short message written only in kanji, such as 在留期間更新, is usually a Japanese term: answer it in Japanese. Do not copy Japanese or Chinese words into the answer, except names of offices, forms and places.
 - Write numbers as digits with their unit in the user's language, and never drop the unit. For example, 七十日 becomes "70 days", "70일" or "70天".
-- Leave out "${labels.whoToContact}" unless a source names the relevant office or point of contact. Never invent phone numbers, email addresses, names, or opening hours.`;
+- Leave out "${labels.whoToContact}" unless a source names the relevant office or point of contact. Never invent phone numbers, email addresses, names, or opening hours.
+- The headings and labels in this template are in English. When you answer in Japanese, Chinese or Korean, replace each one with the text in the same row of the table below, exactly as written; never translate them yourself. In any other language, keep them in English.
 
-export const sourcesPrompt = (pages: Source[][], language: Language) => {
+${labelTable()}`;
+
+export const sourcesPrompt = (pages: Source[][]) => {
   if (pages.length === 0) {
     return `No official sources were retrieved for the user's latest message.
 
@@ -175,7 +204,7 @@ Rules:
 - If the sources do not fully answer the question, say explicitly what is missing, and suggest confirming with the relevant office.
 - Answer in the language the user writes in, even when the source is in another language.
 
-${answerFormat(answerLabels[language])}
+${answerFormat()}
 
 Sources:
 

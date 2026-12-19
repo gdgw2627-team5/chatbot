@@ -76,10 +76,7 @@ async function testQuestion(
   const searched =
     question.expectedUrl === null ? null : urls.includes(question.expectedUrl);
 
-  const modelInstructions = systemPrompt({
-    language: question.language,
-    sources,
-  });
+  const modelInstructions = systemPrompt({ sources });
 
   let answer: string;
   try {
