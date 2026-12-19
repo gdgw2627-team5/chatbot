@@ -22,6 +22,22 @@ function groupByPage(chunks: Chunk[]): Chunk[][] {
   );
 }
 
+// Error messages and objects can hold the question or its embedding, so only
+// names and codes are logged.
+function describeError(error: unknown) {
+  const chain: { code?: unknown; name: string; statusCode?: unknown }[] = [];
+  let current = error;
+  while (current instanceof Error && chain.length < 5) {
+    const { code, statusCode } = current as Error & {
+      code?: unknown;
+      statusCode?: unknown;
+    };
+    chain.push({ code, name: current.name, statusCode });
+    current = current.cause;
+  }
+  return chain;
+}
+
 export async function retrieveSources(
   messages: ChatMessage[]
 ): Promise<Chunk[][]> {
@@ -42,15 +58,26 @@ export async function retrieveSources(
     });
     if (isDevelopmentEnvironment) {
       console.log("[retrieval] query:", query);
-      for (const chunk of chunks) {
-        console.log(chunk.similarity.toFixed(3), chunk.title, chunk.chunkIndex);
-      }
     }
+    console.log(
+      JSON.stringify({
+        event: "retrieval",
+        outcome: chunks.length > 0 ? "hit" : "miss",
+        results: chunks.map((chunk) => ({
+          chunkIndex: chunk.chunkIndex,
+          score: Number(chunk.similarity.toFixed(3)),
+          url: chunk.sourceUrl,
+        })),
+      })
+    );
     return groupByPage(chunks);
   } catch (error) {
     console.error(
-      "Failed to retrieve source. Generating answer without sources...",
-      error
+      JSON.stringify({
+        errors: describeError(error),
+        event: "retrieval",
+        outcome: "error",
+      })
     );
     return [];
   }

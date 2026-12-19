@@ -298,6 +298,8 @@ export async function POST(request: Request) {
           telemetry: {
             functionId: "stream-text",
             isEnabled: isProductionEnvironment,
+            recordInputs: false,
+            recordOutputs: false,
           },
         });
 

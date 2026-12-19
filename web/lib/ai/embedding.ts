@@ -12,6 +12,7 @@ export async function embedQuery(text: string): Promise<number[]> {
         taskType: "RETRIEVAL_QUERY",
       },
     },
+    telemetry: { recordInputs: false, recordOutputs: false },
     value: text,
   });
   return embedding;
