@@ -238,7 +238,7 @@ function SidebarTrigger({
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon-sm"
-      className={cn(className)}
+      className={cn("cursor-pointer", className)}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -290,8 +290,8 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
         )}
       />
       <div className={cn(
-        "pointer-events-none absolute bottom-0 left-0 w-[100vw] rounded-tl-[12px] border-t border-l border-sidebar-border opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100",
-        isCollapsed ? "top-0" : "top-14"
+        "pointer-events-none absolute bottom-0 left-0 w-[100vw] border-t border-l border-sidebar-border opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100",
+        isCollapsed ? "top-0" : "top-0"
       )} />
     </div>
   )
