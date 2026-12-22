@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Geist_Mono,
+  Noto_Sans,
+  Noto_Sans_JP,
+  Noto_Sans_KR,
+  Noto_Sans_SC,
+} from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -17,10 +23,29 @@ export const viewport = {
   maximumScale: 1,
 };
 
-const geist = Geist({
+const notoSans = Noto_Sans({
   display: "swap",
   subsets: ["latin"],
-  variable: "--font-geist",
+  variable: "--font-noto-sans",
+});
+
+// No CJK subsets exist to preload; the browser downloads only the glyphs used.
+const notoSansJp = Noto_Sans_JP({
+  display: "swap",
+  preload: false,
+  variable: "--font-noto-sans-jp",
+});
+
+const notoSansKr = Noto_Sans_KR({
+  display: "swap",
+  preload: false,
+  variable: "--font-noto-sans-kr",
+});
+
+const notoSansSc = Noto_Sans_SC({
+  display: "swap",
+  preload: false,
+  variable: "--font-noto-sans-sc",
 });
 
 const geistMono = Geist_Mono({
@@ -56,7 +81,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      className={`${geist.variable} ${geistMono.variable}`}
+      className={`${notoSans.variable} ${notoSansJp.variable} ${notoSansKr.variable} ${notoSansSc.variable} ${geistMono.variable}`}
       lang="en"
       suppressHydrationWarning
     >
