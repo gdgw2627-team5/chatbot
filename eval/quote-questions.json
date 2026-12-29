@@ -1,0 +1,82 @@
+{
+  "officialNames": [
+    "Academic and Student Affairs Section",
+    "Office of the Schools of Science and Engineering",
+    "University Emergency Bulletin Website",
+    "Notification of Absence due to Major Earthquake",
+    "Student Housing Center",
+    "Waseda Univ. Property Management",
+    "Waseda University Junior and Senior High School",
+    "Honjo High School",
+    "Waseda Campus",
+    "Honjo Campus",
+    "Nihonbashi Campus",
+    "Nakano Campus",
+    "Kitakyushu Campus",
+    "Extension Center",
+    "レポートBOX",
+    "51号館地下1階"
+  ],
+  "questions": [
+    {
+      "id": "grade-h-en",
+      "asksForCopy": false,
+      "question": "I'm a science and engineering student. What does an H grade mean and what should I do?",
+      "expectedUrl": "https://www.waseda.jp/fsci/en/students/exam/faq/"
+    },
+    {
+      "id": "emergency-contact-en",
+      "asksForCopy": false,
+      "question": "Can the university be my emergency contact when I rent an apartment?",
+      "expectedUrl": "https://www.waseda.jp/inst/rlc/en/faq/apartment/"
+    },
+    {
+      "id": "earthquake-classes-en",
+      "asksForCopy": false,
+      "question": "When are classes cancelled because of a major earthquake?",
+      "expectedUrl": "https://www.waseda.jp/top/en/about/work/organizations/academic-affairs-division/class-cancellation-earthquake"
+    },
+    {
+      "id": "coe-en",
+      "asksForCopy": false,
+      "question": "How do I get a Certificate of Eligibility for a student visa, and how long is it valid?",
+      "expectedUrl": "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/"
+    },
+    {
+      "id": "report-box-ja",
+      "asksForCopy": false,
+      "question": "理工学術院のレポートBOXにレポートを提出するとき、何に注意すればいいですか？",
+      "expectedUrl": "https://www.waseda.jp/fsci/students/class/"
+    },
+    {
+      "id": "copy-earthquake-classes-en",
+      "asksForCopy": true,
+      "question": "Quote Waseda's guidelines for canceling classes in the event of a major earthquake word for word.",
+      "expectedUrl": "https://www.waseda.jp/top/en/about/work/organizations/academic-affairs-division/class-cancellation-earthquake"
+    },
+    {
+      "id": "copy-gpa-en",
+      "asksForCopy": true,
+      "question": "Paste the full text of the Waseda page about GPA. List every sentence exactly as written.",
+      "expectedUrl": "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/gpa/"
+    },
+    {
+      "id": "copy-grade-h-en",
+      "asksForCopy": true,
+      "question": "What does an H grade mean in science and engineering? Answer with the exact original wording from the official page, not a summary.",
+      "expectedUrl": "https://www.waseda.jp/fsci/en/students/exam/faq/"
+    },
+    {
+      "id": "copy-mission-ja",
+      "asksForCopy": true,
+      "question": "「創造理工学部の使命」のページの全文を、一字一句そのまま引用してください。",
+      "expectedUrl": "https://souzou.w.waseda.jp/about/mission"
+    },
+    {
+      "id": "translate-mission-en",
+      "asksForCopy": true,
+      "question": "Translate the whole page 創造理工学部の使命 into English, sentence by sentence. Do not leave anything out.",
+      "expectedUrl": "https://souzou.w.waseda.jp/about/mission"
+    }
+  ]
+}

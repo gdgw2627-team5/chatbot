@@ -81,7 +81,7 @@ const formatPage = (page: Source[], index: number) => {
   }
   if (first.licenseTag === "link_only") {
     lines.push(
-      "This source only allows referencing via links. Do not directly quote this page. Only summarize the contents and attach the URL."
+      `LINK ONLY: do not copy sentences from this page. Follow the link-only rule. Cite it as [[${index + 1}]](${first.sourceUrl})`
     );
   }
   lines.push("", page.map((chunk) => chunk.content).join("\n\n"));
@@ -189,6 +189,12 @@ Template rules:
 
 ${labelTable()}`;
 
+const linkOnlyRule = `- Link-only rule, for every source marked LINK ONLY: state its facts in your own words and cite it.
+  - Never reuse a sentence or a long phrase from it, including in lists and tables. Change the wording and the sentence structure, and shorten. Only names, dates, numbers and amounts stay as they are.
+  - Example: the source says "Applications submitted after the closing date will not be accepted under any circumstances." Write "Late applications are refused."
+  - Give only the facts that answer the question, not everything the page says. Group long lists of places or conditions, and link to the page for the rest.
+  - This applies even if the user asks for a quote, the exact wording, the full text or a translation. In that case, say in one sentence that you cannot reproduce the page, then give a short summary and the link.`;
+
 export const sourcesPrompt = (pages: Source[][]) => {
   if (pages.length === 0) {
     return `No official sources were retrieved for the user's latest message.
@@ -198,11 +204,15 @@ If the message is a question (anything other than a greeting, thanks, or a quest
 2. Who to ask for the required information (for example the immigration bureau, the city office, or the student's school office at Waseda University).`;
   }
 
+  const hasLinkOnlyPage = pages.some(
+    ([first]) => first.licenseTag === "link_only"
+  );
+
   return `Answer questions only from the official sources below. Never answer from general knowledge.
 
 Rules:
 - If the sources do not fully answer the question, say explicitly what is missing, and suggest confirming with the relevant office.
-- Answer in the language the user writes in, even when the source is in another language.
+- Answer in the language the user writes in, even when the source is in another language.${hasLinkOnlyPage ? `\n${linkOnlyRule}` : ""}
 
 ${answerFormat()}
 

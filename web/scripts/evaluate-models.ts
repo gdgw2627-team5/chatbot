@@ -8,9 +8,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { generateText } from "ai";
 import type { Language } from "@/lib/ai/answer-labels";
-import { type ChatModel, chatModels } from "@/lib/ai/models";
 import { systemPrompt } from "@/lib/ai/prompts";
 import { retrieveSources } from "@/lib/ai/retrieval";
+import { parseModels } from "./parse-models";
 
 const HANGUL = /[가-힣]/g;
 const LATIN = /[a-z]/gi;
@@ -136,23 +136,6 @@ async function testModel(
     results.push(await testQuestion(chatModelId, question));
   }
   return results;
-}
-
-function parseModels(modelFilters: string[]): ChatModel[] {
-  if (modelFilters.length === 0) {
-    return chatModels;
-  }
-
-  for (const filter of modelFilters) {
-    if (!chatModels.some((model) => model.id.includes(filter))) {
-      const validIds = chatModels.map((model) => model.id).join(", ");
-      throw new Error(`No model matches "${filter}". Models: ${validIds}`);
-    }
-  }
-
-  return chatModels.filter((model) =>
-    modelFilters.some((filter) => model.id.includes(filter))
-  );
 }
 
 async function main(): Promise<void> {
