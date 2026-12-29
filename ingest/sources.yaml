@@ -1,49 +1,281 @@
-# Made-up pages for testing the pipeline. Nothing here is real information, and
-# the script refuses to write it to a database that is not on this machine.
+# Official pages, used when --sources is not given. Not yet ingested.
+# The URLs of the active entries were checked on 2026-12-29: they answer HTTP 200,
+# robots.txt allows them, and a dry run extracts their main text.
 #
-# Serve them first, from ingest/:
-#   python -m http.server 8765 --bind 127.0.0.1 --directory testdata
+# Before a real run, look at the text again, since pages change:
+#   python ingest.py --dry-run --show-chunks
 #
-# The real pages are in sources.official.yaml.
-dummy: true
+# The made-up test pages are in sources.dummy.yaml.
 
 sources:
-  - url: http://127.0.0.1:8765/immigration/stay-extension.html
-    title: 【ダミー】滞在期間の更新手続
+  # ---------------------------------------------------------------------------
+  # Immigration Services Agency (government_standard_terms)
+  # The site applies the Public Data License 1.0 (successor to the government
+  # standard terms): cite the page URL, and say so when text has been summarised
+  # or translated.
+  # ---------------------------------------------------------------------------
+  - url: https://www.moj.go.jp/isa/applications/procedures/16-3.html
+    title: 在留期間更新許可申請
     language: ja
     license_tag: government_standard_terms
     selector: "#contentsArea"
 
-  - url: http://127.0.0.1:8765/immigration/side-job.html
-    title: 【ダミー】学生のアルバイト許可
+  # Only for permanent residents and a few others, not most students.
+  - url: https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00011.html
+    title: 在留カードの有効期間の更新申請
     language: ja
     license_tag: government_standard_terms
     selector: "#contentsArea"
 
-  - url: http://127.0.0.1:8765/pension/student-deferral.html
-    title: "[DUMMY] Student contribution deferral"
+  # Titles use half-width digits and brackets, as extracted headings do. Otherwise
+  # the page's heading would be repeated under the title in every chunk.
+  #
+  # Online fees differ from the counter fees on the pages above and below.
+  - url: https://www.moj.go.jp/isa/11_00107.html
+    title: オンライン申請における手数料額及び手数料納付方法について(2026年10月1日以降の申請分のみに適用)
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+    exclude: [.ancList01]
+
+  # /isa/applications/procedures/16-5.html only forwards to this page, with a meta
+  # refresh that the script does not follow.
+  - url: https://www.moj.go.jp/isa/immigration/procedures/16-5.html
+    title: 再入国許可申請
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+    exclude: [.bannerBox.adobe]
+
+  - url: https://www.moj.go.jp/isa/immigration/procedures/minashisainyukoku_00001.html
+    title: みなし再入国許可(入管法第26条の2)
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  - url: https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html
+    title: 「留学」の在留資格に係る資格外活動許可について
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+    exclude: [.bannerBox.adobe]
+
+  - url: https://www.moj.go.jp/isa/applications/procedures/16-8.html
+    title: 資格外活動許可申請
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+
+  # Documents for the "Student" status of residence.
+  - url: https://www.moj.go.jp/isa/applications/status/student.html
+    title: 在留資格「留学」
+    language: ja
+    license_tag: government_standard_terms
+    selector: "#contentsArea"
+    exclude: [.ancList01]
+
+  # Guidebook on Living and Working: one whole-book PDF per language, linked from
+  # https://www.moj.go.jp/isa/support/portal/guidebook_all.html
+  # TODO: PDF support. The files are 9 to 12 MB, so MAX_BYTES in fetcher.py (5 MB)
+  # would also have to be raised.
+  #
+  # - url: https://www.moj.go.jp/isa/content/930004717.pdf
+  #   title: 生活・就労ガイドブック
+  #   language: ja
+  #   license_tag: government_standard_terms
+  #
+  # - url: https://www.moj.go.jp/isa/content/001450885.pdf
+  #   title: 生活・就労ガイドブック（英語）
+  #   language: en
+  #   license_tag: government_standard_terms
+  #
+  # - url: https://www.moj.go.jp/isa/content/001450886.pdf
+  #   title: 生活・就労ガイドブック（中国語）
+  #   language: zh
+  #   license_tag: government_standard_terms
+  #
+  # - url: https://www.moj.go.jp/isa/content/001450887.pdf
+  #   title: 生活・就労ガイドブック（韓国語）
+  #   language: ko
+  #   license_tag: government_standard_terms
+
+  # ---------------------------------------------------------------------------
+  # Ministry of Internal Affairs and Communications (government_standard_terms)
+  # ---------------------------------------------------------------------------
+  - url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/c-gyousei/zairyu/english/move-in_move-out.html
+    title: Move in / Move out
+    language: en
+    license_tag: government_standard_terms
+    selector: .contentsBody
+    exclude: [.pTop]
+
+  # ---------------------------------------------------------------------------
+  # Japan Pension Service (free_reprint)
+  # Free to link and reprint unless a page says otherwise.
+  # ---------------------------------------------------------------------------
+  - url: https://www.nenkin.go.jp/service/kokunen/menjo/20150514.html
+    title: 国民年金保険料の学生納付特例制度
+    language: ja
+    license_tag: free_reprint
+    selector: main article
+    exclude: [.basic_info_wp, ".h2bg:has(+ .linkjump2)", .linkjump2]
+
+  - url: https://www.nenkin.go.jp/international/english/japanese-system/nationalpension/np_exemption.html
+    title: Exemption of National Pension Contributions
     language: en
     license_tag: free_reprint
     selector: main article
+    exclude: [.basic_info_wp, .mokuji_wp]
 
-  - url: http://127.0.0.1:8765/city/move-in.html # Shift_JIS
-    title: 【ダミー】引っ越してきたときの届出
-    language: ja
-    license_tag: link_only
-    selector: "#primaryIn01"
-    exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
-
-  - url: http://127.0.0.1:8765/guide/library-zh.html
-    title: 【虚构数据】测试大学图书馆使用指南
-    language: zh
+  - url: https://www.nenkin.go.jp/international/english/japanese-system/nationalpension/np_enroll.html
+    title: Enrollment in National Pension
+    language: en
     license_tag: free_reprint
+    selector: main article
+    exclude: [.basic_info_wp, .mokuji_wp]
 
-  - url: http://127.0.0.1:8765/guide/library-ko.html
-    title: "[가상 데이터] 테스트대학교 도서관 이용 안내"
-    language: ko
-    license_tag: link_only
+  # HTTP 404 on 2026-12-29. np_enroll.html above is used instead.
+  #
+  # - url: https://www.nenkin.go.jp/international/english/nationalpension/nationalpension.html
+  #   title: National Pension System
+  #   language: en
+  #   license_tag: free_reprint
+  #   selector: main article
 
-  - url: http://127.0.0.1:8765/blocked/internal.html # robots.txt: must be skipped
-    title: "[DUMMY] Blocked page"
+  # TODO: PDF support. The title is a description, not checked against the PDF.
+  #
+  # - url: https://www.nenkin.go.jp/service/pamphlet/kaigai/gakusei_tokurei.files/gakutoku_english.pdf
+  #   title: Special Payment System for Students (leaflet)
+  #   language: en
+  #   license_tag: free_reprint
+
+  # ---------------------------------------------------------------------------
+  # Waseda University (link_only)
+  # Waseda does not grant permission and leaves use to copyright law. Index only,
+  # and show at most a short excerpt with a link (Copyright Act Article 47-5,
+  # minor use).
+  # ---------------------------------------------------------------------------
+  # robots.txt on www.waseda.jp answers HTTP 403 (2026-12-29), so the script does
+  # not fetch the site. The titles are not checked against the pages, and selectors
+  # are still to be chosen.
+  #
+  # - url: https://www.waseda.jp/inst/student/en/support/social_insurance
+  #   title: Social Insurance
+  #   language: en
+  #   license_tag: link_only
+  #
+  # Waseda asks that this manual not be copied. Facts and a link only, no quotes.
+  # - url: https://www.waseda.jp/top/en/about/work/organizations/general-affairs/earthquake
+  #   title: Earthquake Response Manual for Students
+  #   language: en
+  #   license_tag: link_only
+  #
+  # - url: https://www.waseda.jp/top/en/?p=83137
+  #   title: Cancellation of Classes in the Event of a Major Earthquake
+  #   language: en
+  #   license_tag: link_only
+  #
+  # - url: https://www.waseda.jp/inst/rlc/en/faq/apartment/
+  #   title: FAQ – Apartment
+  #   language: en
+  #   license_tag: link_only
+  #
+  # - url: https://www.waseda.jp/fsci/en/students/certificate/
+  #   title: Certificates (Fundamental Science and Engineering)
+  #   language: en
+  #   license_tag: link_only
+  #
+  # - url: https://www.waseda.jp/fsci/en/students/exam/faq/
+  #   title: Grades FAQ (Fundamental Science and Engineering)
+  #   language: en
+  #   license_tag: link_only
+
+  # Used instead of /supportanywhere/?p=4001, which redirects to a one-sentence FAQ
+  # about attending online classes without being enrolled.
+  - url: https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/
+    title: 02_Status of Residence
     language: en
     license_tag: link_only
+    selector: .post-content
+    exclude: [.afb_container, 'a[href^="#"]']
+
+  # Stray closing tags in this page leave its second half outside .post-content, so
+  # take the whole body and remove what surrounds the text.
+  - url: https://wnpspt.waseda.jp/student_en/supportanywhere/2023/05/01/certificate_request/
+    title: Certificate Request
+    language: en
+    license_tag: link_only
+    selector: body
+    exclude:
+      - ".content-wrapper > :not(.content)"
+      - "main > :not(.post-content)"
+      - .afb_container
+      - ".afb_container ~ *"
+      - 'a[href="#Top"]'
+
+  - url: https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/gpa/
+    title: 02_GPA
+    language: en
+    license_tag: link_only
+    selector: .post-content
+    exclude: [.afb_container, 'a[href="#Top"]']
+
+  - url: https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/13/emergency/
+    title: Disaster Prevention Manual
+    language: en
+    license_tag: link_only
+    selector: .post-content
+    exclude: [.afb_container]
+
+  # Redirects to the index of all FAQs, which lists the questions without their
+  # answers. Add the pages of the individual questions instead.
+  #
+  # - url: https://wnpspt.waseda.jp/student_en/supportanywhere/?p=586
+  #   title: Course registration FAQ
+  #   language: en
+  #   license_tag: link_only
+
+  # ---------------------------------------------------------------------------
+  # Shinjuku City (link_only): ON HOLD. Its terms (https://www.city.shinjuku.lg.jp/kusei/about.html)
+  # prohibit reuse and reprinting without permission, beyond private use and
+  # quotation. We'll exclude this for now, but consider requesting permission
+  # directly from Shinjuku City Office.
+  #
+  # - url: https://www.city.shinjuku.lg.jp/todokede/koseki03_000003_f.html
+  #   title: 転入届（新宿区外から引越ししてきたとき）
+  #   language: ja
+  #   license_tag: link_only
+  #   selector: "#primaryIn01"
+  #   exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
+  #
+  # - url: https://www.city.shinjuku.lg.jp/hoken/file02_02_00001.html
+  #   title: 国民健康保険の届出について
+  #   language: ja
+  #   license_tag: link_only
+  #   selector: "#primaryIn01"
+  #   exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
+  #
+  # - url: https://www.city.shinjuku.lg.jp/kenkou/hoken01_002065_00002.html
+  #   title: 国保とは
+  #   language: ja
+  #   license_tag: link_only
+  #   selector: "#primaryIn01"
+  #   exclude: [.sectionSurvey01, .miniEnqMsg, .fb-share-button]
+  #
+  # English pages on the city's foreign-language site. Choose a selector for them
+  # before enabling.
+  #
+  # - url: https://www.foreign.city.shinjuku.lg.jp/en/kurashi/jyushohenko/
+  #   title: Notification Procedures for a Change of Address
+  #   language: en
+  #   license_tag: link_only
+  #
+  # - url: https://www.foreign.city.shinjuku.lg.jp/en/kurashi/kokuho/
+  #   title: National Health Insurance (Kokuho)
+  #   language: en
+  #   license_tag: link_only
+  #
+  # - url: https://www.foreign.city.shinjuku.lg.jp/en/kurashi/kokuhotodokede/
+  #   title: Enrolling, Withdrawing and Other Procedures (National Health Insurance)
+  #   language: en
+  #   license_tag: link_only
