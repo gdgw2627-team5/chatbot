@@ -188,6 +188,16 @@
   }
 }
 
+@layer base {
+  /* Tailwind leaves these on the default arrow. Links already use the pointer. */
+  :is(button, summary, [role="button"], [role="tab"]):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+    cursor: pointer;
+  }
+}
+
 button:focus-visible,
 select:focus-visible,
 [role="button"]:focus-visible,
