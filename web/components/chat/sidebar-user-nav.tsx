@@ -1,10 +1,11 @@
 "use client";
 
 import { ChevronUp } from "lucide-react";
+import Image from "next/image";
 import type { User } from "next-auth";
 import { signOut, useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +32,8 @@ function emailToHue(email: string): number {
 export function SidebarUserNav({ user }: { user: User }) {
   const { status } = useSession();
   const { setTheme, resolvedTheme } = useTheme();
+  const [imageFailed, setImageFailed] = useState(false);
+  const handleImageError = useCallback(() => setImageFailed(true), []);
 
   const handleThemeSelect = useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -73,12 +76,26 @@ export function SidebarUserNav({ user }: { user: User }) {
                 className="h-8 px-2 rounded-lg bg-transparent text-sidebar-foreground/70 transition-colors duration-150 hover:text-sidebar-foreground data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 data-testid="user-nav-button"
               >
-                <div
-                  className="size-5 shrink-0 rounded-full ring-1 ring-sidebar-border/50"
-                  style={{
-                    background: `linear-gradient(135deg, oklch(0.35 0.08 ${emailToHue(user.email ?? "")}), oklch(0.25 0.05 ${emailToHue(user.email ?? "") + 40}))`,
-                  }}
-                />
+                {user.image && !imageFailed ? (
+                  <Image
+                    alt=""
+                    className="size-5 max-w-none shrink-0 rounded-full ring-1 ring-sidebar-border/50"
+                    height={20}
+                    onError={handleImageError}
+                    // Google's photo server can refuse requests that send a referrer.
+                    referrerPolicy="no-referrer"
+                    src={user.image}
+                    unoptimized
+                    width={20}
+                  />
+                ) : (
+                  <div
+                    className="size-5 shrink-0 rounded-full ring-1 ring-sidebar-border/50"
+                    style={{
+                      background: `linear-gradient(135deg, oklch(0.35 0.08 ${emailToHue(user.email ?? "")}), oklch(0.25 0.05 ${emailToHue(user.email ?? "") + 40}))`,
+                    }}
+                  />
+                )}
                 <span className="truncate text-[13px]" data-testid="user-email">
                   {user?.email}
                 </span>
