@@ -184,7 +184,6 @@ const PurePreviewMessage = ({
           <MessageReasoning
             isLoading={isLoading || mergedReasoning.isStreaming}
             key={key}
-            reasoning={mergedReasoning.text}
           />
         );
       }
