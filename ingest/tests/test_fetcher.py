@@ -1,5 +1,5 @@
 import pytest
-from conftest import TESTDATA
+from conftest import DUMMY_DATA
 
 from fetcher import Fetcher, FetchPageError, RobotsDisallowed, decode_html
 
@@ -30,7 +30,7 @@ def test_garbled_text_fails():
 
 @pytest.fixture
 def site(serve):
-    return serve(TESTDATA)
+    return serve(DUMMY_DATA)
 
 
 @pytest.fixture

@@ -24,22 +24,22 @@ ruff check . && ruff format --check . && pytest
 
 ## Try it on the dummy pages
 
-`sources.yaml` lists made-up pages in `testdata/`. Serve them in one terminal:
+`sources.dummy.yaml` lists made-up pages in `dummy_data/`. Serve them in one terminal:
 
 ```bash
-python -m http.server 8765 --bind 127.0.0.1 --directory testdata
+python -m http.server 8765 --bind 127.0.0.1 --directory dummy_data
 ```
 
 Then, in another. The first command fetches and chunks only; the second also
 prints the chunk text.
 
 ```bash
-python ingest.py --dry-run
-python ingest.py --dry-run --show-chunks
+python ingest.py --sources sources.dummy.yaml --dry-run
+python ingest.py --sources sources.dummy.yaml --dry-run --show-chunks
 ```
 
 A dry run needs no API key and no database. One page, under `blocked/`, is
-disallowed by `testdata/robots.txt` and should be reported as skipped.
+disallowed by `dummy_data/robots.txt` and should be reported as skipped.
 
 ## A real run
 
@@ -51,7 +51,8 @@ The database in `web/.env.local` is shared by the team, so the script refuses to
 write to any database that is not on your machine unless you say so. Dummy
 sources are refused there even with the flag.
 
-To try the whole pipeline locally (this does call the embedding API):
+To try the whole pipeline locally on the dummy pages, with their server from above
+still running (this does call the embedding API):
 
 ```bash
 docker run -d --name chunks-db -e POSTGRES_PASSWORD=local \
@@ -59,18 +60,20 @@ docker run -d --name chunks-db -e POSTGRES_PASSWORD=local \
 until docker exec chunks-db pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
 cat ../web/lib/db/migrations/*.sql |
   docker exec -i chunks-db psql -U postgres -v ON_ERROR_STOP=1
-POSTGRES_URL=postgresql://postgres:local@127.0.0.1:54329/postgres python ingest.py
+POSTGRES_URL=postgresql://postgres:local@127.0.0.1:54329/postgres \
+  python ingest.py --sources sources.dummy.yaml
 docker rm -f chunks-db
 ```
 
-To ingest the official pages into the shared database, once the team agrees:
+`sources.yaml` lists the official pages and is used when `--sources` is not
+given. To ingest them into the shared database, once the team agrees:
 
 ```bash
-python ingest.py --sources sources.official.yaml --dry-run --show-chunks
-python ingest.py --sources sources.official.yaml --allow-remote-db
+python ingest.py --dry-run --show-chunks
+python ingest.py --allow-remote-db
 ```
 
-Read the notes at the top of `sources.official.yaml` first.
+Read the notes at the top of `sources.yaml` first.
 
 ## Sources file
 

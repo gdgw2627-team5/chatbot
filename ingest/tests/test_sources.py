@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import TESTDATA
+from conftest import DUMMY_DATA
 
 from sources import load_sources
 
@@ -21,7 +21,7 @@ def _write(tmp_path: Path, data: dict) -> Path:
 
 
 def test_dummy_sources_file_loads():
-    sources, dummy = load_sources(TESTDATA.parent / "sources.yaml")
+    sources, dummy = load_sources(DUMMY_DATA.parent / "sources.dummy.yaml")
     assert len(sources) == 7
     assert dummy
     city = next(s for s in sources if "move-in" in s.url)

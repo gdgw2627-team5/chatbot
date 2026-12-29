@@ -85,7 +85,7 @@ This loads made-up test pages, so answers have sources and citations. On Windows
    python3 -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
-   python -m http.server 8765 --bind 127.0.0.1 --directory testdata
+   python -m http.server 8765 --bind 127.0.0.1 --directory dummy_data
    ```
 
 2. In another terminal, from the repository root, load them into the database:
@@ -93,7 +93,7 @@ This loads made-up test pages, so answers have sources and citations. On Windows
    ```bash
    cd ingest
    source .venv/bin/activate
-   python ingest.py
+   python ingest.py --sources sources.dummy.yaml
    ```
 
    Expected: `9 chunks from 6 sources (mode=STORE) / 1 skipped, 0 failed`. One page is skipped on purpose.

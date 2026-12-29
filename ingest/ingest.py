@@ -125,7 +125,12 @@ def _prune(db_connection: psycopg.Connection, removed: dict[str, int], mode: Run
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sources", type=Path, default=DEFAULT_SOURCES)
+    parser.add_argument(
+        "--sources",
+        type=Path,
+        default=DEFAULT_SOURCES,
+        help="sources file (default: sources.yaml)",
+    )
     parser.add_argument(
         "--dry-run",
         action="store_true",

@@ -2,12 +2,13 @@ import sys
 from unittest.mock import Mock
 
 import pytest
-from conftest import TESTDATA
+from conftest import DUMMY_DATA
 
 import config
 import ingest
 import store
 from models import Chunk, IngestError
+from sources import load_sources
 
 
 def test_chunk_hash_depends_on_url_and_text():
@@ -17,9 +18,15 @@ def test_chunk_hash_depends_on_url_and_text():
     assert chunk.hash != Chunk.create("https://a.example/", "other").hash
 
 
+def test_default_sources_are_the_official_pages():
+    assert ingest.DEFAULT_SOURCES.name == "sources.yaml"
+    _, dummy = load_sources(ingest.DEFAULT_SOURCES)
+    assert not dummy
+
+
 def test_dry_run_on_the_test_site(serve, tmp_path, monkeypatch, capsys):
-    base = serve(TESTDATA)
-    sources = (TESTDATA.parent / "sources.yaml").read_text(encoding="utf-8")
+    base = serve(DUMMY_DATA)
+    sources = (DUMMY_DATA.parent / "sources.dummy.yaml").read_text(encoding="utf-8")
     path = tmp_path / "sources.yaml"
     path.write_text(sources.replace("http://127.0.0.1:8765", base), encoding="utf-8")
     monkeypatch.setattr(config, "REQUEST_DELAY_SECONDS", 0)

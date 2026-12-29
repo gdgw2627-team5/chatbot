@@ -7,11 +7,11 @@ import pytest
 
 from fetcher import decode_html
 
-TESTDATA = Path(__file__).resolve().parent.parent / "testdata"
+DUMMY_DATA = Path(__file__).resolve().parent.parent / "dummy_data"
 
 
 def load_page(relative_path: str) -> str:
-    return decode_html((TESTDATA / relative_path).read_bytes(), None)
+    return decode_html((DUMMY_DATA / relative_path).read_bytes(), None)
 
 
 class _QuietHandler(SimpleHTTPRequestHandler):
