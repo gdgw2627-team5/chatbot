@@ -322,6 +322,9 @@ export type MessageResponseProps = ComponentProps<typeof Streamdown>;
 
 const streamdownPlugins = { cjk, code, math, mermaid };
 
+// Streamdown's confirmation popup puts a <div> inside a <p>, which is invalid HTML.
+export const plainLinks = { enabled: false };
+
 export const MessageResponse = memo(
   ({ className, ...props }: MessageResponseProps) => (
     <Streamdown
@@ -329,6 +332,7 @@ export const MessageResponse = memo(
         "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
         className
       )}
+      linkSafety={plainLinks}
       plugins={streamdownPlugins}
       {...props}
     />
