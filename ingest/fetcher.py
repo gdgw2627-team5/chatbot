@@ -1,11 +1,13 @@
-"""Polite HTTP fetching: robots.txt, a delay between requests, checked redirects."""
+"""Polite HTTP fetching: robots.txt, a delay per host, checked redirects."""
 
 import codecs
+import html
 import http.client
 import re
 import time
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from http import HTTPStatus
 from urllib.parse import quote, urljoin, urlsplit
 
@@ -14,7 +16,8 @@ from protego import Protego
 from models import IngestError
 
 MAX_BYTES = 5 * 1024 * 1024
-MAX_REDIRECTS = 5
+MAX_REDIRECTS = 3
+MAX_ROBOTS_REDIRECTS = 5  # RFC 9309 asks for at least five
 TIMEOUT_SECONDS = 30
 REDIRECT_CODES = (301, 302, 303, 307, 308)
 # Left alone when percent-encoding a URL; everything non-ASCII gets encoded.
@@ -35,6 +38,17 @@ class RobotsDisallowed(IngestError):
     """Raised if robots.txt does not allow this URL."""
 
 
+class RobotsUnavailable(IngestError):
+    """Raised if a host is skipped because its robots.txt could not be read."""
+
+
+@dataclass(frozen=True)
+class FetchedPage:
+    html: str
+    url: str  # after redirects
+    status: int
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
@@ -43,42 +57,59 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class Fetcher:
     def __init__(self, user_agent: str, delay_seconds: float):
         self.user_agent = user_agent
+        # robots.txt groups name the product only. The full string also contains
+        # words from the contact URL, which could match another bot's group.
+        self._robots_name = user_agent.split("/")[0]
         self.delay_seconds = delay_seconds
         self._opener = urllib.request.build_opener(_NoRedirect)
         self._robots = {}
-        self._last_request = None
+        self._last_request = {}  # by host name
 
-    def fetch_html(self, url: str) -> str:
-        """Return the page as text, checking robots.txt on every redirect hop."""
-        request_url = quote(url, safe=URL_SAFE)
+    def fetch_html(self, url: str) -> FetchedPage:
+        """Return the page a URL leads to."""
+        body, headers, final_url, status = self._fetch(url)
+        content_type = headers.get_content_type()
+        if content_type not in ("text/html", "application/xhtml+xml"):
+            raise FetchPageError(f"not an HTML page ({content_type}): {final_url}")
+        text = decode_html(body, headers.get_content_charset())
+        return FetchedPage(text, final_url, status)
+
+    def fetch_sitemap(self, url: str) -> list[str]:
+        """Return the page URLs in a sitemap."""
+        body, *_ = self._fetch(url)
+        if b"<sitemapindex" in body:
+            raise FetchPageError(f"lists other sitemaps, use one of those: {url}")
+        # Not an XML parser: some sites append debug output that is not valid XML.
+        found = re.findall(rb"<loc>\s*(.*?)\s*</loc>", body, re.DOTALL)
+        return [html.unescape(loc.decode("utf-8", errors="replace")) for loc in found]
+
+    def _fetch(self, url: str):
+        """Follow redirects, checking robots.txt on every hop."""
+        first_url = request_url = quote(url, safe=URL_SAFE)
         for _ in range(MAX_REDIRECTS + 1):
             robots = self._robots_for(request_url)
-            if not robots.can_fetch(request_url, self.user_agent):
+            if not robots.can_fetch(request_url, self._robots_name):
                 raise RobotsDisallowed(f"robots.txt disallows {request_url}")
             status, headers, body = self._get(
-                request_url, robots.crawl_delay(self.user_agent)
+                request_url, robots.crawl_delay(self._robots_name)
             )
             match status:
                 case code if code in REDIRECT_CODES and headers.get("Location"):
                     request_url = _redirect_target(request_url, headers["Location"])
                     continue
                 case HTTPStatus.OK:
-                    content_type = headers.get_content_type()
-                    if content_type not in ("text/html", "application/xhtml+xml"):
-                        raise FetchPageError(
-                            f"not an HTML page ({content_type}): {request_url}"
-                        )
-                    return decode_html(body, headers.get_content_charset())
+                    final_url = url if request_url == first_url else request_url
+                    return body, headers, final_url, status
                 case _:
                     raise FetchPageError(f"HTTP {status} from {request_url}")
         raise FetchPageError(f"too many redirects from {url}")
 
     def _get(self, url: str, crawl_delay: float | None = None):
-        if urlsplit(url).scheme not in ("http", "https"):
-            raise FetchPageError(f"not an http(s) URL: {url}")
-        if self._last_request is not None:
+        _check_scheme(url)
+        host = urlsplit(url).hostname
+        if host in self._last_request:
             delay = max(self.delay_seconds, crawl_delay or 0)
-            wait = delay - (time.monotonic() - self._last_request)
+            wait = delay - (time.monotonic() - self._last_request[host])
             if wait > 0:
                 time.sleep(wait)
         request = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
@@ -95,41 +126,55 @@ class Fetcher:
         except (OSError, http.client.HTTPException, ValueError) as error:
             raise FetchPageError(f"request to {url} failed: {error}") from error
         finally:
-            self._last_request = time.monotonic()
+            self._last_request[host] = time.monotonic()
         if len(body) > MAX_BYTES:
             raise FetchPageError(f"page is larger than {MAX_BYTES} bytes: {url}")
         return status, headers, body
 
     def _robots_for(self, url: str) -> Protego:
+        """The host's rules, read once per run. A failure is remembered too."""
+        _check_scheme(url)
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._robots:
             try:
                 self._robots[origin] = self._load_robots(origin)
-            except FetchPageError as error:
+            except RobotsUnavailable as error:
                 self._robots[origin] = error
         result = self._robots[origin]
-        if isinstance(result, FetchPageError):
+        if isinstance(result, RobotsUnavailable):
             raise result
         return result
 
     def _load_robots(self, origin: str) -> Protego:
+        """Apply RFC 9309: obey a 2xx, allow all on a 4xx, otherwise skip the host."""
+        try:
+            status, body = self._get_robots(origin)
+        except FetchPageError as error:
+            print(f"robots:  {origin}  no status ({error})  skip host")
+            raise RobotsUnavailable(f"no robots.txt from {origin}: {error}") from error
+        if 200 <= status < 300:
+            print(f"robots:  {origin}  HTTP {status}  obey rules")
+            return Protego.parse(body.decode("utf-8-sig", errors="replace"))
+        if 400 <= status < 500:
+            print(f"robots:  {origin}  HTTP {status}  allow all")
+            return Protego.parse("")
+        print(f"robots:  {origin}  HTTP {status}  skip host")
+        raise RobotsUnavailable(f"robots.txt at {origin} returned HTTP {status}")
+
+    def _get_robots(self, origin: str) -> tuple[int, bytes]:
         request_url = f"{origin}/robots.txt"
-        for _ in range(MAX_REDIRECTS + 1):
+        for _ in range(MAX_ROBOTS_REDIRECTS + 1):
             status, headers, body = self._get(request_url)
-            match status:
-                case code if code in REDIRECT_CODES and headers.get("Location"):
-                    request_url = _redirect_target(request_url, headers["Location"])
-                    continue
-                case HTTPStatus.OK:
-                    return Protego.parse(body.decode("utf-8-sig", errors="replace"))
-                case HTTPStatus.NOT_FOUND | HTTPStatus.GONE:
-                    return Protego.parse("")
-                case _:
-                    raise FetchPageError(
-                        f"robots.txt at {origin} returned HTTP {status}"
-                    )
-        raise FetchPageError(f"robots.txt at {origin} redirected too many times")
+            if status not in REDIRECT_CODES or not headers.get("Location"):
+                return status, body
+            request_url = _redirect_target(request_url, headers["Location"])
+        raise FetchPageError(f"too many redirects from {origin}/robots.txt")
+
+
+def _check_scheme(url: str):
+    if urlsplit(url).scheme not in ("http", "https"):
+        raise FetchPageError(f"not an http(s) URL: {url}")
 
 
 def _redirect_target(request_url: str, location: str) -> str:

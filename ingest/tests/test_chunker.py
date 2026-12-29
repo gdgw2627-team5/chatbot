@@ -2,7 +2,7 @@ from itertools import pairwise
 
 import pytest
 import yaml
-from conftest import TESTDATA, load_page
+from conftest import DUMMY_DATA, load_page
 
 from chunker import ChunkSettings, chunk_blocks, estimate_tokens
 from extract import Block, extract
@@ -11,8 +11,9 @@ from ingest import CHUNK_SETTINGS
 SMALL = ChunkSettings(min_tokens=250, max_tokens=300, overlap_tokens=40)
 
 
-def _testdata_pages() -> list:
-    sources = yaml.safe_load((TESTDATA.parent / "sources.yaml").read_text())
+def _dummy_pages() -> list:
+    path = DUMMY_DATA.parent / "sources.dummy.yaml"
+    sources = yaml.safe_load(path.read_text(encoding="utf-8"))
     return [
         pytest.param(source, id=source["url"].split(":8765/")[1])
         for source in sources["sources"]
@@ -41,7 +42,7 @@ def test_estimate_tokens():
 
 
 @pytest.mark.parametrize("settings", [CHUNK_SETTINGS, SMALL], ids=["real", "small"])
-@pytest.mark.parametrize("source", _testdata_pages())
+@pytest.mark.parametrize("source", _dummy_pages())
 def test_chunks_fit_and_start_with_the_title(source, settings):
     chunks = _chunks(source, settings)
     assert chunks
@@ -51,7 +52,7 @@ def test_chunks_fit_and_start_with_the_title(source, settings):
 
 
 def test_neighbouring_chunks_overlap():
-    source = next(p.values[0] for p in _testdata_pages() if "stay-extension" in p.id)
+    source = next(p.values[0] for p in _dummy_pages() if "stay-extension" in p.id)
     chunks = _chunks(source, SMALL)
     assert len(chunks) > 2
     assert any(
@@ -69,7 +70,7 @@ def test_split_table_row_repeats_its_subject():
 
 
 def test_chunking_is_deterministic():
-    source = next(p.values[0] for p in _testdata_pages() if "pension" in p.id)
+    source = next(p.values[0] for p in _dummy_pages() if "pension" in p.id)
     assert _chunks(source, CHUNK_SETTINGS) == _chunks(source, CHUNK_SETTINGS)
 
 
