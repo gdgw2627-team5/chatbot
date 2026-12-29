@@ -1,6 +1,7 @@
 """Polite HTTP fetching: robots.txt, a delay per host, checked redirects."""
 
 import codecs
+import html
 import http.client
 import re
 import time
@@ -65,7 +66,25 @@ class Fetcher:
         self._last_request = {}  # by host name
 
     def fetch_html(self, url: str) -> FetchedPage:
-        """Return the final page, checking robots.txt on every redirect hop."""
+        """Return the page a URL leads to."""
+        body, headers, final_url, status = self._fetch(url)
+        content_type = headers.get_content_type()
+        if content_type not in ("text/html", "application/xhtml+xml"):
+            raise FetchPageError(f"not an HTML page ({content_type}): {final_url}")
+        text = decode_html(body, headers.get_content_charset())
+        return FetchedPage(text, final_url, status)
+
+    def fetch_sitemap(self, url: str) -> list[str]:
+        """Return the page URLs in a sitemap."""
+        body, *_ = self._fetch(url)
+        if b"<sitemapindex" in body:
+            raise FetchPageError(f"lists other sitemaps, use one of those: {url}")
+        # Not an XML parser: some sites append debug output that is not valid XML.
+        found = re.findall(rb"<loc>\s*(.*?)\s*</loc>", body, re.DOTALL)
+        return [html.unescape(loc.decode("utf-8", errors="replace")) for loc in found]
+
+    def _fetch(self, url: str):
+        """Follow redirects, checking robots.txt on every hop."""
         first_url = request_url = quote(url, safe=URL_SAFE)
         for _ in range(MAX_REDIRECTS + 1):
             robots = self._robots_for(request_url)
@@ -79,14 +98,8 @@ class Fetcher:
                     request_url = _redirect_target(request_url, headers["Location"])
                     continue
                 case HTTPStatus.OK:
-                    content_type = headers.get_content_type()
-                    if content_type not in ("text/html", "application/xhtml+xml"):
-                        raise FetchPageError(
-                            f"not an HTML page ({content_type}): {request_url}"
-                        )
-                    html = decode_html(body, headers.get_content_charset())
                     final_url = url if request_url == first_url else request_url
-                    return FetchedPage(html, final_url, status)
+                    return body, headers, final_url, status
                 case _:
                     raise FetchPageError(f"HTTP {status} from {request_url}")
         raise FetchPageError(f"too many redirects from {url}")

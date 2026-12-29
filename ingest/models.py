@@ -18,6 +18,9 @@ class Source:
     license_tag: str
     selector: str = "main"
     exclude: tuple[str, ...] = ()
+    # Only for a wildcard URL, until it is expanded into pages.
+    sitemap: str = ""
+    skip: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -17,7 +17,7 @@ from embedder import embed
 from extract import extract
 from fetcher import FetchedPage, Fetcher, RobotsDisallowed, RobotsUnavailable
 from models import Chunk, IngestError, Source
-from sources import load_sources
+from sources import expand_wildcard, load_sources
 
 DEFAULT_SOURCES = Path(__file__).resolve().parent / "sources.yaml"
 CHUNK_SETTINGS = ChunkSettings(
@@ -55,13 +55,16 @@ def _at_final_url(source: Source, final_url: str, used_urls: set[str]) -> Source
 
 
 def build_chunks(fetched: FetchedPage, source: Source):
-    """Chunk one page. Returns (last_updated, chunks)."""
+    """Chunk one page. Returns (title, last_updated, chunks)."""
     page = extract(fetched.html, source.selector, source.exclude)
-    texts = chunk_blocks(source.title, page.blocks, CHUNK_SETTINGS)
+    title = source.title or page.title
+    if not title:
+        raise IngestError("the page has no title")
+    texts = chunk_blocks(title, page.blocks, CHUNK_SETTINGS)
     chunks = [Chunk.create(source.url, text) for text in texts]
     # Identical chunks within a page would collide on the unique hash.
     unique = {chunk.hash: chunk for chunk in chunks}
-    return page.last_updated, list(unique.values())
+    return title, page.last_updated, list(unique.values())
 
 
 def process_source(
@@ -74,7 +77,8 @@ def process_source(
     """Fetch and chunk one source, then embed and store it if connected."""
     fetched = fetcher.fetch_html(source.url)
     source = _at_final_url(source, fetched.url, used_urls)
-    last_updated, chunks = build_chunks(fetched, source)
+    title, last_updated, chunks = build_chunks(fetched, source)
+    source = replace(source, title=title)
     result = SourceResult(source.url, fetched.status, last_updated, chunks)
     if db_connection is None:
         return result
@@ -114,6 +118,27 @@ def _required_setting(name: str) -> str:
     if not value:
         raise store.StoreError(f"{name} is required")
     return value
+
+
+def _expand_wildcards(
+    fetcher: Fetcher, sources: list[Source]
+) -> tuple[list[Source], int]:
+    """Replace each wildcard by its pages. Returns (sources, failed wildcards)."""
+    # A page with its own entry keeps that entry's title and selectors.
+    used_urls = {source.url for source in sources}
+    expanded, failed = [], 0
+    for source in sources:
+        if not source.sitemap:
+            expanded.append(source)
+            continue
+        try:
+            pages = expand_wildcard(source, fetcher, used_urls)
+            print(f"matched: {len(pages):3d} pages  {source.url}")
+            expanded += pages
+        except IngestError as error:
+            failed += 1
+            print(f"FAILED:  {source.url}: {error}")
+    return expanded, failed
 
 
 def find_removed_pages(
@@ -173,21 +198,23 @@ def main() -> int:
         api_key = (
             _required_setting("AI_GATEWAY_API_KEY") if mode is RunMode.STORE else ""
         )
+        fetcher = Fetcher(config.USER_AGENT, config.REQUEST_DELAY_SECONDS)
         db_connection = None
         removed: dict[str, int] = {}
         if mode is RunMode.STORE or args.prune:
             db_connection = store.connect(
                 _required_setting("POSTGRES_URL"), args.allow_remote_db, dummy
             )
-            if args.prune:
-                removed = find_removed_pages(db_connection, sources)
+        sources, failed = _expand_wildcards(fetcher, sources)
+        # Pages of a failed wildcard would look removed.
+        if args.prune and not failed:
+            removed = find_removed_pages(db_connection, sources)
     except (OSError, TypeError, ValueError, yaml.YAMLError, store.StoreError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
-    fetcher = Fetcher(config.USER_AGENT, config.REQUEST_DELAY_SECONDS)
     used_urls = {source.url for source in sources}
-    total = done = failed = skipped = 0
+    total = done = skipped = 0
     for source in sources:
         try:
             result = process_source(

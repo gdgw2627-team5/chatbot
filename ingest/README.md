@@ -86,6 +86,28 @@ Read the notes at the top of `sources.yaml` first.
 | `selector`    | no       | CSS selector for the main text (default `main`)             |
 | `exclude`     | no       | CSS selectors to remove from inside it                      |
 
+### Many pages at once
+
+A `*` in `url` stands for any text, slashes included, and takes every matching page
+from the site's sitemap:
+
+```yaml
+- url: https://www.example.ac.jp/students/*
+  sitemap: https://www.example.ac.jp/page-sitemap.xml
+  skip: ["*/news/*"]
+  language: en
+  license_tag: link_only
+```
+
+- `sitemap` is required and must list pages, not other sitemaps. Pages missing from
+  it are not found.
+- `skip` (optional) lists URLs to leave out; `*` works there too.
+- `title` is not allowed; each page's own `<title>` is used.
+- A page that also has its own entry uses that entry. If two wildcards match a page,
+  the first one is used.
+- If the sitemap cannot be read or nothing matches, the entry fails and nothing is
+  pruned.
+
 ## How it behaves
 
 - **Politeness:** sends a fixed user agent (`USER_AGENT` in `config.py`) and
