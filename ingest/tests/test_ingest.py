@@ -2,12 +2,14 @@ import sys
 from unittest.mock import Mock
 
 import pytest
+import yaml
 from conftest import DUMMY_DATA
 
 import config
 import ingest
 import store
-from models import Chunk, IngestError
+from fetcher import FetchedPage
+from models import Chunk, IngestError, Source
 from sources import load_sources
 
 
@@ -35,11 +37,74 @@ def test_dry_run_on_the_test_site(serve, tmp_path, monkeypatch, capsys):
     assert ingest.main() == 0
 
     output = capsys.readouterr().out
-    assert "skipped: robots.txt disallows" in output
+    assert "robots.txt disallows" in output
     assert "FAILED" not in output
     assert output.rstrip().endswith(
         "9 chunks from 6 sources (mode=PREVIEW) / 1 skipped, 0 failed"
     )
+
+
+@pytest.fixture
+def run_dry(tmp_path, monkeypatch, capsys):
+    """Dry-run main() on these URLs. Returns (exit code, output)."""
+
+    def run(*urls):
+        path = tmp_path / "sources.yaml"
+        entries = [
+            {"url": url, "title": "T", "language": "en", "license_tag": "link_only"}
+            for url in urls
+        ]
+        path.write_text(yaml.safe_dump({"sources": entries}), encoding="utf-8")
+        monkeypatch.setattr(config, "REQUEST_DELAY_SECONDS", 0)
+        monkeypatch.setattr(
+            sys, "argv", ["ingest.py", "--dry-run", "--sources", str(path)]
+        )
+        return ingest.main(), capsys.readouterr().out
+
+    return run
+
+
+PAGE = (200, {"Content-Type": "text/html"}, f"<main><p>{'Some text. ' * 30}</p></main>")
+
+
+def test_redirect_warns_and_reports_the_final_url(serve_routes, run_dry):
+    base, _ = serve_routes({"/old": (301, {"Location": "/new"}, ""), "/new": PAGE})
+    code, output = run_dry(f"{base}/old")
+    assert code == 0
+    assert f"WARNING: {base}/old redirects to {base}/new" in output
+    assert f"updated -  {base}/new\n" in output
+
+
+def test_redirect_to_another_source_fails(serve_routes, run_dry):
+    base, _ = serve_routes({"/old": (301, {"Location": "/new"}, ""), "/new": PAGE})
+    code, output = run_dry(f"{base}/old", f"{base}/new")
+    assert code == 1
+    assert "which another source uses" in output
+    assert "1 chunks from 1 sources" in output
+
+
+def test_host_without_readable_robots_txt_is_skipped(serve_routes, run_dry):
+    base, _ = serve_routes({"/robots.txt": (503, {}, ""), "/new": PAGE})
+    code, output = run_dry(f"{base}/new")
+    assert code == 0
+    assert "1 skipped, 0 failed" in output
+
+
+def test_chunks_are_stored_under_the_final_url(monkeypatch):
+    final = "https://a.example/new"
+    stored = Mock(return_value=0)
+    monkeypatch.setattr(store, "existing_hashes", lambda *_: set())
+    monkeypatch.setattr(store, "replace_source", stored)
+    monkeypatch.setattr(ingest, "embed", lambda texts, _: [[0.0]] * len(texts))
+    fetcher = Mock()
+    fetcher.fetch_html.return_value = FetchedPage(PAGE[2], final, 200)
+    source = Source("https://a.example/old", "T", "en", "link_only")
+
+    result = ingest.process_source(fetcher, source, Mock(), "", {source.url})
+
+    _, stored_source, _, chunks, _ = stored.call_args.args
+    assert result.url == stored_source.url == final
+    assert chunks == [Chunk.create(final, chunk.text) for chunk in chunks]
 
 
 URL = "https://a.example/kept"
@@ -50,7 +115,7 @@ REMOVED = "https://a.example/removed"
 def run_prune(tmp_path, monkeypatch):
     """Run main() with --prune on a file listing only URL. Returns (exit code, deleted)."""
 
-    def run(*flags, stored, error=None):
+    def run(*flags, stored, error=None, result_url=URL):
         path = tmp_path / "sources.yaml"
         path.write_text(
             f"sources: [{{url: '{URL}', title: T, language: en,"
@@ -67,7 +132,9 @@ def run_prune(tmp_path, monkeypatch):
             "process_source",
             Mock(
                 side_effect=error,
-                return_value=ingest.SourceResult(None, [Chunk.create(URL, "text")]),
+                return_value=ingest.SourceResult(
+                    result_url, 200, None, [Chunk.create(URL, "text")]
+                ),
             ),
         )
         monkeypatch.setattr(
@@ -102,3 +169,8 @@ def test_prune_refuses_a_file_that_shares_no_page(run_prune, capsys):
 
 def test_prune_on_an_empty_table(run_prune):
     assert run_prune(stored={}) == (0, [])
+
+
+def test_prune_keeps_a_page_just_stored_after_a_redirect(run_prune):
+    result = run_prune(stored={URL: 2, REMOVED: 3}, result_url=REMOVED)
+    assert result == (0, [])

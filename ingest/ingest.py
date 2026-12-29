@@ -2,7 +2,7 @@
 
 import argparse
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from enum import Enum, auto
 from pathlib import Path
@@ -15,7 +15,7 @@ import store
 from chunker import ChunkSettings, chunk_blocks, estimate_tokens
 from embedder import embed
 from extract import extract
-from fetcher import Fetcher, RobotsDisallowed
+from fetcher import FetchedPage, Fetcher, RobotsDisallowed, RobotsUnavailable
 from models import Chunk, IngestError, Source
 from sources import load_sources
 
@@ -32,6 +32,8 @@ class RunMode(Enum):
 
 @dataclass(frozen=True)
 class SourceResult:
+    url: str  # after redirects
+    http_status: int
     last_updated: date | None
     chunks: list[Chunk]
     # Counts of chunks; zero in a dry run.
@@ -40,9 +42,21 @@ class SourceResult:
     deleted: int = 0
 
 
-def build_chunks(fetcher: Fetcher, source: Source):
-    """Fetch one page. Returns (last_updated, chunks)."""
-    page = extract(fetcher.fetch_html(source.url), source.selector, source.exclude)
+def _at_final_url(source: Source, final_url: str, used_urls: set[str]) -> Source:
+    """The source under the URL it redirects to, which no other source may use."""
+    if final_url == source.url:
+        return source
+    print(f"WARNING: {source.url} redirects to {final_url}; update the sources file")
+    if final_url in used_urls:
+        # Storing both would make each delete the other's chunks.
+        raise IngestError(f"redirects to {final_url}, which another source uses")
+    used_urls.add(final_url)
+    return replace(source, url=final_url)
+
+
+def build_chunks(fetched: FetchedPage, source: Source):
+    """Chunk one page. Returns (last_updated, chunks)."""
+    page = extract(fetched.html, source.selector, source.exclude)
     texts = chunk_blocks(source.title, page.blocks, CHUNK_SETTINGS)
     chunks = [Chunk.create(source.url, text) for text in texts]
     # Identical chunks within a page would collide on the unique hash.
@@ -55,11 +69,15 @@ def process_source(
     source: Source,
     db_connection: psycopg.Connection | None,
     api_key: str,
+    used_urls: set[str],
 ) -> SourceResult:
     """Fetch and chunk one source, then embed and store it if connected."""
-    last_updated, chunks = build_chunks(fetcher, source)
+    fetched = fetcher.fetch_html(source.url)
+    source = _at_final_url(source, fetched.url, used_urls)
+    last_updated, chunks = build_chunks(fetched, source)
+    result = SourceResult(source.url, fetched.status, last_updated, chunks)
     if db_connection is None:
-        return SourceResult(last_updated, chunks)
+        return result
     known = store.existing_hashes(db_connection, [chunk.hash for chunk in chunks])
     new = [chunk for chunk in chunks if chunk.hash not in known]
     vectors = embed([chunk.text for chunk in new], api_key)
@@ -70,16 +88,15 @@ def process_source(
         chunks,
         {chunk.hash: vector for chunk, vector in zip(new, vectors)},
     )
-    return SourceResult(last_updated, chunks, len(new), len(known), deleted)
+    return replace(result, embedded=len(new), kept=len(known), deleted=deleted)
 
 
-def _print_result(
-    source: Source, result: SourceResult, mode: RunMode, show_chunks: bool
-):
+def _print_result(result: SourceResult, mode: RunMode, show_chunks: bool):
     sizes = [estimate_tokens(chunk.text) for chunk in result.chunks]
     line = (
-        f"{len(result.chunks):3d} chunks  {min(sizes):4d}-{max(sizes):<4d} tokens  "
-        f"updated {result.last_updated or '-'}  {source.url}"
+        f"HTTP {result.http_status}  {len(result.chunks):3d} chunks  "
+        f"{min(sizes):4d}-{max(sizes):<4d} tokens  "
+        f"updated {result.last_updated or '-'}  {result.url}"
     )
     if mode is RunMode.STORE:
         line += (
@@ -169,6 +186,7 @@ def main() -> int:
         return 2
 
     fetcher = Fetcher(config.USER_AGENT, config.REQUEST_DELAY_SECONDS)
+    used_urls = {source.url for source in sources}
     total = done = failed = skipped = 0
     for source in sources:
         try:
@@ -177,13 +195,16 @@ def main() -> int:
                 source,
                 db_connection if mode is RunMode.STORE else None,
                 api_key,
+                used_urls,
             )
-            _print_result(source, result, mode, args.show_chunks)
+            _print_result(result, mode, args.show_chunks)
+            # Stored just now under a URL that is not in the sources file.
+            removed.pop(result.url, None)
             total += len(result.chunks)
             done += 1
-        except RobotsDisallowed as error:
+        except (RobotsDisallowed, RobotsUnavailable) as error:
             skipped += 1
-            print(f"skipped: {error}")
+            print(f"skipped: {source.url}: {error}")
         except IngestError as error:
             failed += 1
             print(f"FAILED:  {source.url}: {error}")

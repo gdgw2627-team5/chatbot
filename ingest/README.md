@@ -88,10 +88,17 @@ Read the notes at the top of `sources.yaml` first.
 
 ## How it behaves
 
-- **Politeness:** reads `robots.txt` first and on every redirect, and waits at
-  least 3 seconds between requests. If `robots.txt` cannot be read (other than
-  404 or 410), the site is not fetched. Set `INGEST_USER_AGENT` to identify
-  yourself to site operators.
+- **Politeness:** sends a fixed user agent (`USER_AGENT` in `config.py`) and
+  waits at least 2 seconds between requests to the same host, or longer if its
+  `robots.txt` sets a `Crawl-delay`.
+- **robots.txt:** read once per host and run, following RFC 9309, and checked on
+  every redirect. The rules are obeyed on a 2xx answer. Any 4xx, including 401
+  and 403, allows all paths. On a 5xx, a timeout or a network error the host is
+  skipped. The status and decision are printed for each host.
+- **Redirects:** up to 3 are followed, and chunks are stored under the final URL.
+  The script prints a warning when that differs from the sources file; check the
+  page and update the entry. Rows stored under the old URL stay until a run with
+  `--prune` after that.
 - **Extraction:** if the selector matches nothing, the source fails and its
   existing rows are kept.
 - **Chunks:** aim for 500 to 800 tokens with about 80 of overlap. Counts are

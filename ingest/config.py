@@ -41,11 +41,8 @@ CHUNK_MIN_TOKENS = 500
 CHUNK_MAX_TOKENS = 800
 CHUNK_OVERLAP_TOKENS = 80
 
-USER_AGENT = setting(
-    "INGEST_USER_AGENT",
-    "GDGWasedaTeam5Bot/0.1 (+https://github.com/gdgw2627-team5/chatbot)",
-)
-REQUEST_DELAY_SECONDS = 3.0
+USER_AGENT = "WasedaAnswersBot/0.1 (+https://github.com/gdgw2627-team5/chatbot)"
+REQUEST_DELAY_SECONDS = 2.0  # between requests to the same host
 
 LANGUAGES = ("ja", "en", "zh", "ko")
 LICENSE_TAGS = ("government_standard_terms", "free_reprint", "link_only")
