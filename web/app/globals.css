@@ -189,11 +189,12 @@
 }
 
 @layer base {
-  /* Tailwind leaves these on the default arrow. Links already use the pointer. */
-  :is(button, summary, [role="button"], [role="tab"]):not(
-    :disabled,
-    [aria-disabled="true"]
-  ) {
+  /* Tailwind leaves these on the default arrow. Links already use the pointer.
+     Plain selectors: Next's CSS step dropped an :is()/:not() list version. */
+  button:not(:disabled):not([aria-disabled="true"]),
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
 }
