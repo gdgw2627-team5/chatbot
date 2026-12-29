@@ -165,13 +165,14 @@ sources:
     license_tag: link_only
     selector: .col-sm-9 .soft-double
 
-  # Waseda asks that this manual not be copied. Facts and a link only, no quotes.
-  - url: https://www.waseda.jp/top/en/about/work/organizations/general-affairs/earthquake
-    title: Earthquake Response Manual for Students
-    language: en
-    license_tag: link_only
-    selector: .p-content
-    exclude: [.p-pager]
+  # Left out: Waseda asks that this manual not be copied.
+  #
+  # - url: https://www.waseda.jp/top/en/about/work/organizations/general-affairs/earthquake
+  #   title: Earthquake Response Manual for Students
+  #   language: en
+  #   license_tag: link_only
+  #   selector: .p-content
+  #   exclude: [.p-pager]
 
   - url: https://www.waseda.jp/top/en/about/work/organizations/academic-affairs-division/class-cancellation-earthquake
     title: Cancellation of Classes in the Event of a Major Earthquake
@@ -199,6 +200,101 @@ sources:
     license_tag: link_only
     selector: .o-main-sidebar-layout__main
     exclude: [.mod-anchors]
+
+  # Entries with a * take every matching page from the site's sitemap, so new pages
+  # are picked up. News is left out: old deadlines would compete with current pages.
+  # The Certificates and Grades FAQ entries above win over the * below.
+  - url: https://www.waseda.jp/fsci/*
+    sitemap: https://www.waseda.jp/fsci/page-sitemap.xml
+    skip:
+      - "*/en/*"
+      - "*/news/*"
+      - "*/search/"
+      - "*/sitemap/"
+      - "*/form-complete/"
+      - "*/rebatteryacademy/"
+      # Links only, no text.
+      - "*/about/faculty/"
+      - "*/admissions_gs/message/"
+      - "*/links/"
+      - "*/admissions_us/fees/"
+      # Last dated 2018; /students/registration/ is the current page.
+      - "*/students/%e7%a7%91%e7%9b%ae%e7%99%bb%e9%8c%b2/"
+    language: ja
+    license_tag: link_only
+    selector: main
+    exclude: [.l-page-header, .mod-anchors, .o-main-sidebar-layout__sidebar]
+
+  - url: https://www.waseda.jp/fsci/en/*
+    sitemap: https://www.waseda.jp/fsci/page-sitemap.xml
+    skip:
+      - https://www.waseda.jp/fsci/en/
+      - "*/search/"
+      - "*/sitemap/"
+      - "*/form-complete/"
+      # Links only, no text.
+      - "*/about/faculty/"
+      - "*/about/career/"
+      - "*/about/open-days/"
+      - "*/students/faq/"
+      - "*/researchers/"
+      - "*/alumni/"
+      # Last dated 2016 and 2017; /students/counter/ and /students/abroad/ are current.
+      - "*/faculty-contacts-academic-advisor*"
+      - "*/study-abroad/"
+    language: en
+    license_tag: link_only
+    selector: main
+    exclude: [.l-page-header, .mod-anchors, .o-main-sidebar-layout__sidebar]
+
+  # School of Fundamental Science and Engineering
+  - url: https://www.fse.sci.waseda.ac.jp/*
+    sitemap: https://www.fse.sci.waseda.ac.jp/page-sitemap.xml
+    skip: ["*/news/", "*/okuma/*"]
+    language: ja
+    license_tag: link_only
+    selector: main
+    exclude: [.global_mainVisual, .gc_sub]
+
+  - url: https://www.fse.sci.waseda.ac.jp/en/*
+    sitemap: https://www.fse.sci.waseda.ac.jp/en/page-sitemap.xml
+    skip: ["*/news/"]
+    language: en
+    license_tag: link_only
+    selector: main
+    exclude: [.global_mainVisual, .gc_sub]
+
+  # School of Creative Science and Engineering. The English pages are not in a
+  # sitemap, so a * cannot find them.
+  - url: https://souzou.w.waseda.jp/*
+    sitemap: https://souzou.w.waseda.jp/page-sitemap.xml
+    skip:
+      - https://souzou.w.waseda.jp/
+      - https://souzou.w.waseda.jp/about # redirects to /about/mission
+      - "*/news"
+      - "*/magazine"
+      - "*/interviews*"
+    language: ja
+    license_tag: link_only
+    selector: main
+    exclude: [.page_header]
+
+  # School of Advanced Science and Engineering
+  - url: https://www.ase.sci.waseda.ac.jp/*
+    sitemap: https://www.ase.sci.waseda.ac.jp/sitemap.xml
+    skip: ["*/english/*", "*/sitemap/"]
+    language: ja
+    license_tag: link_only
+    selector: main
+
+  - url: https://www.ase.sci.waseda.ac.jp/english/*
+    sitemap: https://www.ase.sci.waseda.ac.jp/sitemap.xml
+    skip:
+      - https://www.ase.sci.waseda.ac.jp/english/
+      - "*/sitemap/"
+    language: en
+    license_tag: link_only
+    selector: main
 
   # Used instead of /supportanywhere/?p=4001, which redirects to a one-sentence FAQ
   # about attending online classes without being enrolled.
