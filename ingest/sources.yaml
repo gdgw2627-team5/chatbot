@@ -1,4 +1,4 @@
-# Official pages, used when --sources is not given. Not yet ingested.
+# Official pages, used when --sources is not given. In the shared database since 2026-12-29.
 # The URLs of the active entries were checked on 2026-12-29: they answer HTTP 200,
 # robots.txt allows them, and a dry run extracts their main text.
 #
