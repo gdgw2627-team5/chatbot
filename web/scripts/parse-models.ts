@@ -1,18 +1,25 @@
-import { type ChatModel, chatModels } from "@/lib/ai/models";
+import { chatModels } from "@/lib/ai/models";
 
-export function parseModels(modelFilters: string[]): ChatModel[] {
-  if (modelFilters.length === 0) {
-    return chatModels;
-  }
+const candidateIds = [
+  ...chatModels.map((model) => model.id),
+  "google/gemini-3.5-flash-lite",
+  "sakana/namazu",
+  "google/gemini-4-hydrogen",
+];
 
-  for (const filter of modelFilters) {
-    if (!chatModels.some((model) => model.id.includes(filter))) {
-      const validIds = chatModels.map((model) => model.id).join(", ");
-      throw new Error(`No model matches "${filter}". Models: ${validIds}`);
+export function parseModels(filters: string[]): { id: string }[] {
+  for (const filter of filters) {
+    if (!candidateIds.some((id) => id.includes(filter))) {
+      throw new Error(
+        `No model matches "${filter}". Models: ${candidateIds.join(", ")}`
+      );
     }
   }
 
-  return chatModels.filter((model) =>
-    modelFilters.some((filter) => model.id.includes(filter))
-  );
+  return candidateIds
+    .filter(
+      (id) =>
+        filters.length === 0 || filters.some((filter) => id.includes(filter))
+    )
+    .map((id) => ({ id }));
 }
