@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { auth } from "@/app/(auth)/auth";
 import {
   deleteMessagesByChatIdAfterTimestamp,
@@ -9,11 +8,6 @@ import {
   updateChatVisibilityById,
 } from "@/lib/db/queries";
 import type { VisibilityType } from "@/lib/types";
-
-export async function saveChatModelAsCookie(model: string) {
-  const cookieStore = await cookies();
-  cookieStore.set("chat-model", model);
-}
 
 export async function deleteTrailingMessages({ id }: { id: string }) {
   const session = await auth();
