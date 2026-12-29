@@ -61,7 +61,7 @@ export type SourceProps = ComponentProps<"a">;
 
 export const Source = ({ href, title, children, ...props }: SourceProps) => (
   <a
-    className="flex items-center gap-2"
+    className="group/source flex items-center gap-2"
     href={href}
     rel="noreferrer"
     target="_blank"
@@ -70,7 +70,7 @@ export const Source = ({ href, title, children, ...props }: SourceProps) => (
     {children ?? (
       <>
         <BookIcon className="h-4 w-4" />
-        <span className="block font-medium">{title}</span>
+        <span className="block font-bold underline group-hover/source:text-[#881c28] dark:group-hover/source:text-destructive">{title}</span>
       </>
     )}
   </a>

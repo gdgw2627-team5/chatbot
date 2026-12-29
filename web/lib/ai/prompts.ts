@@ -70,10 +70,10 @@ Examples:
 
 Never output hashtags, prefixes like "Title:", or quotes.`;
 
-const formatPage = (page: Source[], index: number) => {
+const formatPage = (page: Source[]) => {
   // Every chunk of a page shares its title, URL, dates, language and license.
   const [first] = page;
-  const lines = [`[${index + 1}] ${first.title}`, `URL: ${first.sourceUrl}`];
+  const lines = [`Title: ${first.title}`, `URL: ${first.sourceUrl}`];
   if (first.sourceUpdatedAt) {
     lines.push(
       `Last updated: ${first.sourceUpdatedAt.toISOString().slice(0, 10)}`
@@ -81,7 +81,7 @@ const formatPage = (page: Source[], index: number) => {
   }
   if (first.licenseTag === "link_only") {
     lines.push(
-      `LINK ONLY: do not copy sentences from this page. Follow the link-only rule. Cite it as [[${index + 1}]](${first.sourceUrl})`
+      "LINK ONLY: do not copy sentences from this page. Follow the link-only rule."
     );
   }
   lines.push("", page.map((chunk) => chunk.content).join("\n\n"));
@@ -121,12 +121,15 @@ const labelTable = () =>
 
 const labels = answerLabels.en;
 
+const CITE_ONCE =
+  "Each source's link appears at most once in the whole answer, on the first line that uses it. Every later line that uses the same source has no citation.";
+
 const answerFormat =
   () => `Format every answer that uses the sources with this template. Text in {braces} describes what to write there.
 
 ### {Topic, phrased as the user's question in short form}
 
-**{Direct answer in 1 to 2 sentences. Lead with yes/no, the number, the date or the place if there is one. If the sources do not give the exact thing asked, say that first.}** [[1]]({URL of source 1})
+**{Direct answer in 1 to 2 sentences. Lead with yes/no, the number, the date or the place if there is one. If the sources do not give the exact thing asked, say that first.}** [source]({URL of the source})
 
 {Only if factual coverage is incomplete or partial:}
 > **${labels.notFullyCovered}** {What the sources don't say, in one sentence. Then: "The closest information is below."}
@@ -181,7 +184,7 @@ Template rules:
 - Include ${labels.keyFacts} only for facts that are not already in the direct answer, and only when there are at least 2 such facts. If the direct answer covers the question, leave ${labels.keyFacts} out.
 - Include only facts that help answer the question asked, plus at most 2 closely related extra facts.
 - State only what is stated by the source. Do not describe things with words such as "only", "must", "always" or "never" unless the source does this as well.
-- Cite sources with a Markdown link whose text is the source's number in brackets: [[n]](URL), where n is the source's number in the list below and URL is that source's URL line. Cite the direct answer, then cite each source only on the first line that is related to that source. DO NOT repeat the same citation more than once in the entire output.
+- Cite sources with a Markdown link: [source](URL), where URL is copied exactly from that source's URL line. The link text is always the word "source", in every language, never a number or a title. ${CITE_ONCE} The link after the direct answer goes after the bold text, never inside it.
 - Write the whole answer in the user's language. A short message written only in kanji, such as 在留期間更新, is usually a Japanese term: answer it in Japanese. Do not copy Japanese or Chinese words into the answer, except names of offices, forms and places.
 - Write numbers as digits with their unit in the user's language, and never drop the unit. For example, 七十日 becomes "70 days", "70일" or "70天".
 - Leave out "${labels.whoToContact}" unless a source names the relevant office or point of contact. Never invent phone numbers, email addresses, names, or opening hours.
@@ -189,7 +192,7 @@ Template rules:
 
 ${labelTable()}`;
 
-const linkOnlyRule = `- Link-only rule, for every source marked LINK ONLY: state its facts in your own words and cite it.
+const linkOnlyRule = `- Link-only rule, for every source marked LINK ONLY: state its facts in your own words.
   - Never reuse a sentence or a long phrase from it, including in lists and tables. Change the wording and the sentence structure, and shorten. Only names, dates, numbers and amounts stay as they are.
   - Example: the source says "Applications submitted after the closing date will not be accepted under any circumstances." Write "Late applications are refused."
   - Give only the facts that answer the question, not everything the page says. Group long lists of places or conditions, and link to the page for the rest.
@@ -218,5 +221,9 @@ ${answerFormat()}
 
 Sources:
 
-${pages.map(formatPage).join("\n\n---\n\n")}`;
+${pages.map(formatPage).join("\n\n---\n\n")}
+
+---
+
+End of the sources. Before you answer, remember: ${CITE_ONCE} Bullets, steps and table rows that repeat a source you already linked must not link to it again.`;
 };

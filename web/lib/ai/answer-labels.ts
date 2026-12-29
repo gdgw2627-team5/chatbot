@@ -5,6 +5,9 @@ import type { Chunk } from "@/lib/db/schema";
 
 export type Language = Chunk["language"];
 
+// The language of the app's own text. There is no language switch yet.
+export const UI_LANGUAGE: Language = "en";
+
 export type AnswerLabels = {
   beforeYouGo: string;
   bring: string;
@@ -79,23 +82,3 @@ export const answerLabels: Record<Language, AnswerLabels> = {
     whoToContact: "咨询窗口",
   },
 };
-
-const HANGUL = /[가-힯]/;
-const KANA = /[぀-ヿ]/;
-const HAN = /[一-鿿]/;
-
-// Japanese text also contains Han characters, so kana is checked first: it is
-// what tells Japanese apart from Chinese. A short kanji-only message such as
-// "在留期間更新" is read as Chinese.
-export function detectLanguage(text: string): Language {
-  if (HANGUL.test(text)) {
-    return "ko";
-  }
-  if (KANA.test(text)) {
-    return "ja";
-  }
-  if (HAN.test(text)) {
-    return "zh";
-  }
-  return "en";
-}
