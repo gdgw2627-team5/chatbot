@@ -17,6 +17,7 @@
     "db:check": "drizzle-kit check",
     "db:up": "drizzle-kit up",
     "eval:models": "tsx --env-file=.env.local --conditions=react-server scripts/evaluate-models.ts",
+    "eval:quotes": "tsx --env-file=.env.local --conditions=react-server scripts/check-quotes.ts",
     "test": "export PLAYWRIGHT=True && pnpm exec playwright test"
   },
   "dependencies": {
