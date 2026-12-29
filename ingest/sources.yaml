@@ -155,40 +155,50 @@ sources:
   # and show at most a short excerpt with a link (Copyright Act Article 47-5,
   # minor use).
   # ---------------------------------------------------------------------------
-  # robots.txt on www.waseda.jp answers HTTP 403 (2026-12-29), so the script does
-  # not fetch the site. The titles are not checked against the pages, and selectors
-  # are still to be chosen.
+  # robots.txt on www.waseda.jp answers HTTP 403 (2026-12-29). Under RFC 9309 that
+  # means no restrictions, so the script fetches the site.
   #
-  # - url: https://www.waseda.jp/inst/student/en/support/social_insurance
-  #   title: Social Insurance
-  #   language: en
-  #   license_tag: link_only
-  #
+  # The page describes the pension rules as of September 2020.
+  - url: https://www.waseda.jp/inst/student/en/support/social_insurance
+    title: National Pension System
+    language: en
+    license_tag: link_only
+    selector: .col-sm-9 .soft-double
+
   # Waseda asks that this manual not be copied. Facts and a link only, no quotes.
-  # - url: https://www.waseda.jp/top/en/about/work/organizations/general-affairs/earthquake
-  #   title: Earthquake Response Manual for Students
-  #   language: en
-  #   license_tag: link_only
-  #
-  # - url: https://www.waseda.jp/top/en/?p=83137
-  #   title: Cancellation of Classes in the Event of a Major Earthquake
-  #   language: en
-  #   license_tag: link_only
-  #
-  # - url: https://www.waseda.jp/inst/rlc/en/faq/apartment/
-  #   title: FAQ – Apartment
-  #   language: en
-  #   license_tag: link_only
-  #
-  # - url: https://www.waseda.jp/fsci/en/students/certificate/
-  #   title: Certificates (Fundamental Science and Engineering)
-  #   language: en
-  #   license_tag: link_only
-  #
-  # - url: https://www.waseda.jp/fsci/en/students/exam/faq/
-  #   title: Grades FAQ (Fundamental Science and Engineering)
-  #   language: en
-  #   license_tag: link_only
+  - url: https://www.waseda.jp/top/en/about/work/organizations/general-affairs/earthquake
+    title: Earthquake Response Manual for Students
+    language: en
+    license_tag: link_only
+    selector: .p-content
+    exclude: [.p-pager]
+
+  - url: https://www.waseda.jp/top/en/about/work/organizations/academic-affairs-division/class-cancellation-earthquake
+    title: Cancellation of Classes in the Event of a Major Earthquake
+    language: en
+    license_tag: link_only
+    selector: .p-content
+    exclude: [.p-pager]
+
+  - url: https://www.waseda.jp/inst/rlc/en/faq/apartment/
+    title: FAQ – Apartment
+    language: en
+    license_tag: link_only
+    selector: .col-sm-9 .soft-double
+
+  - url: https://www.waseda.jp/fsci/en/students/certificate/
+    title: Certificates, School Register (Fundamental Science and Engineering)
+    language: en
+    license_tag: link_only
+    selector: .o-main-sidebar-layout__main
+    exclude: [.mod-anchors]
+
+  - url: https://www.waseda.jp/fsci/en/students/exam/faq/
+    title: Grades FAQ (Fundamental Science and Engineering)
+    language: en
+    license_tag: link_only
+    selector: .o-main-sidebar-layout__main
+    exclude: [.mod-anchors]
 
   # Used instead of /supportanywhere/?p=4001, which redirects to a one-sentence FAQ
   # about attending online classes without being enrolled.
