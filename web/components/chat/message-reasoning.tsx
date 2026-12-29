@@ -1,37 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
+  getDefaultThinkingMessage,
   Reasoning,
-  ReasoningContent,
-  ReasoningTrigger,
+  useReasoning,
 } from "../ai-elements/reasoning";
 
-type MessageReasoningProps = {
-  isLoading: boolean;
-  reasoning: string;
-};
+// Shows only "Thinking..." or "Thought for N seconds", never the reasoning text.
+function ReasoningStatus() {
+  const { isStreaming, duration } = useReasoning();
+  return (
+    <div className="text-muted-foreground text-[13px] leading-[1.65]">
+      {getDefaultThinkingMessage(isStreaming, duration)}
+    </div>
+  );
+}
 
-export function MessageReasoning({
-  isLoading,
-  reasoning,
-}: MessageReasoningProps) {
-  const [hasBeenStreaming, setHasBeenStreaming] = useState(isLoading);
-
-  useEffect(() => {
-    if (isLoading) {
-      setHasBeenStreaming(true);
-    }
-  }, [isLoading]);
-
+export function MessageReasoning({ isLoading }: { isLoading: boolean }) {
   return (
     <Reasoning
       data-testid="message-reasoning"
-      defaultOpen={hasBeenStreaming}
+      defaultOpen={false}
       isStreaming={isLoading}
     >
-      <ReasoningTrigger />
-      <ReasoningContent>{reasoning}</ReasoningContent>
+      <ReasoningStatus />
     </Reasoning>
   );
 }
