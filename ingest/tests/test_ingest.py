@@ -107,6 +107,52 @@ def test_chunks_are_stored_under_the_final_url(monkeypatch):
     assert chunks == [Chunk.create(final, chunk.text) for chunk in chunks]
 
 
+def _wildcard_file(tmp_path, base):
+    path = tmp_path / "wildcard.yaml"
+    entry = {
+        "url": f"{base}/*",
+        "sitemap": f"{base}/map.xml",
+        "language": "en",
+        "license_tag": "link_only",
+    }
+    path.write_text(yaml.safe_dump({"sources": [entry]}), encoding="utf-8")
+    return path
+
+
+def test_wildcard_pages_use_their_own_titles(
+    serve_routes, tmp_path, monkeypatch, capsys
+):
+    routes = {"/new": (*PAGE[:2], f"<title> Page  title </title>{PAGE[2]}")}
+    base, _ = serve_routes(routes)
+    routes["/map.xml"] = (200, {}, f"<urlset><loc>{base}/new</loc></urlset>")
+    path = _wildcard_file(tmp_path, base)
+    monkeypatch.setattr(config, "REQUEST_DELAY_SECONDS", 0)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["ingest.py", "--dry-run", "--show-chunks", "--sources", str(path)],
+    )
+    assert ingest.main() == 0
+    output = capsys.readouterr().out
+    assert f"matched:   1 pages  {base}/*" in output
+    assert "----- chunk 0 -----\nPage title\n" in output
+
+
+def test_failed_wildcard_prevents_pruning(serve_routes, tmp_path, monkeypatch, capsys):
+    base, _ = serve_routes({})  # the sitemap answers 404
+    deleted = Mock()
+    monkeypatch.setattr(config, "REQUEST_DELAY_SECONDS", 0)
+    monkeypatch.setattr(config, "setting", lambda name: "value")
+    monkeypatch.setattr(store, "connect", lambda *_: Mock(closed=False))
+    monkeypatch.setattr(store, "page_counts", lambda _: {f"{base}/new": 2})
+    monkeypatch.setattr(store, "delete_pages", deleted)
+    path = _wildcard_file(tmp_path, base)
+    monkeypatch.setattr(sys, "argv", ["ingest.py", "--prune", "--sources", str(path)])
+    assert ingest.main() == 1
+    deleted.assert_not_called()
+    assert "not pruning" in capsys.readouterr().out
+
+
 URL = "https://a.example/kept"
 REMOVED = "https://a.example/removed"
 

@@ -94,6 +94,7 @@ class Block:
 class Page:
     blocks: list[Block]
     last_updated: date | None
+    title: str
 
 
 def clean(text: str) -> str:
@@ -307,6 +308,8 @@ def extract(html: str, selector: str, exclude: tuple[str, ...] = ()) -> Page:
     soup = BeautifulSoup(html, "html.parser")
     last_updated = find_updated_date(unicodedata.normalize("NFKC", soup.get_text()))
 
+    title = clean(soup.title.get_text()) if soup.title else ""
+
     matches = soup.select(selector)
     ids = {id(match) for match in matches}
     roots = [m for m in matches if not any(id(p) in ids for p in m.parents)]
@@ -328,4 +331,4 @@ def extract(html: str, selector: str, exclude: tuple[str, ...] = ()) -> Page:
         raise TextExtractionError(
             f"only {length} characters of text under {selector!r}"
         )
-    return Page(extractor.blocks, last_updated)
+    return Page(extractor.blocks, last_updated, title)
