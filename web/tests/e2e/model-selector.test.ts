@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { chatModels, DEFAULT_CHAT_MODEL } from "../../lib/ai/models";
 
-// Read names from the real model list so the tests do not drift when it changes.
-const [, searchableModel, secondModel] = chatModels;
+// Read the name from the real model list so the tests do not drift when it changes.
 const defaultModel = chatModels.find((m) => m.id === DEFAULT_CHAT_MODEL);
 if (!defaultModel) {
   throw new Error("DEFAULT_CHAT_MODEL must be one of chatModels");
@@ -36,10 +35,10 @@ test.describe("Model Selector", () => {
     await modelButton.click();
 
     const searchInput = page.getByPlaceholder("Search models...");
-    await searchInput.fill(searchableModel.name);
+    await searchInput.fill(defaultModel.name);
 
     await expect(
-      page.getByRole("option", { name: searchableModel.name })
+      page.getByRole("option", { name: defaultModel.name })
     ).toBeVisible();
   });
 
@@ -61,20 +60,7 @@ test.describe("Model Selector", () => {
     const availableModels = page.getByRole("group", { name: "Available" });
     await expect(availableModels).toBeVisible();
     await expect(
-      availableModels.getByRole("option", { name: searchableModel.name })
+      availableModels.getByRole("option", { name: defaultModel.name })
     ).toBeVisible();
-    await expect(
-      availableModels.getByRole("option", { name: secondModel.name })
-    ).toBeVisible();
-  });
-
-  test("can select a different model", async ({ page }) => {
-    const modelButton = page.getByTestId("model-selector");
-    await modelButton.click();
-
-    await page.getByRole("option", { name: searchableModel.name }).click();
-
-    await expect(page.getByPlaceholder("Search models...")).not.toBeVisible();
-    await expect(modelButton).toContainText(searchableModel.name);
   });
 });

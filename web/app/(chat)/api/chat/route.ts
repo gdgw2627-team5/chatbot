@@ -17,6 +17,7 @@ import {
   allowedModelIds,
   chatModels,
   DEFAULT_CHAT_MODEL,
+  gatewayPrivacy,
   getCapabilities,
   getModelAvailability,
 } from "@/lib/ai/models";
@@ -288,9 +289,12 @@ export async function POST(request: Request) {
             stopWaitingStatus();
           },
           providerOptions: {
-            ...(modelConfig?.gatewayOrder && {
-              gateway: { order: modelConfig.gatewayOrder },
-            }),
+            gateway: {
+              ...gatewayPrivacy,
+              ...(modelConfig?.gatewayOrder && {
+                order: modelConfig.gatewayOrder,
+              }),
+            },
             ...(modelConfig?.reasoningEffort && {
               openai: { reasoningEffort: modelConfig.reasoningEffort },
             }),

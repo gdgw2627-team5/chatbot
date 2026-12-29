@@ -1,4 +1,9 @@
-export const DEFAULT_CHAT_MODEL = "google/gemini-3.5-flash-lite";
+export const DEFAULT_CHAT_MODEL = "deepseek/deepseek-v4.1-flash-1017";
+
+export const gatewayPrivacy = {
+  disallowPromptTraining: true,
+  zeroDataRetention: true,
+};
 
 export const titleModel = {
   description: "Fast model for title generation",
@@ -25,32 +30,10 @@ export type ChatModel = {
 
 export const chatModels: ChatModel[] = [
   {
-    description: "DEVELOPER: Default option",
-    gatewayOrder: [],
-    id: "google/gemini-3.5-flash-lite",
-    name: "Google Gemini 3.5 Flash Lite",
-    provider: "google",
-  },
-  {
-    description: "DEVELOPER: Cheap + strong Chinese performance",
-    gatewayOrder: [],
-    id: "deepseek/deepseek-v4.1-flash-1017",
+    description: "Answers all chats",
+    id: DEFAULT_CHAT_MODEL,
     name: "DeepSeek V4.1",
     provider: "deepseek",
-  },
-  {
-    description: "DEVELOPER: Japanese specialist",
-    gatewayOrder: [],
-    id: "sakana/namazu",
-    name: "Sakana Namazu",
-    provider: "sakanaai",
-  },
-  {
-    description: "DEVELOPER: High quality",
-    gatewayOrder: [],
-    id: "google/gemini-4-hydrogen",
-    name: "Google Gemini 4 Hydrogen",
-    provider: "google",
   },
 ];
 
