@@ -1,8 +1,8 @@
 "use client";
 import type { UseChatHelpers } from "@ai-sdk/react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { useCallback } from "react";
-import { answerLabels, detectLanguage } from "@/lib/ai/answer-labels";
+import { answerLabels, UI_LANGUAGE } from "@/lib/ai/answer-labels";
 import type { Vote } from "@/lib/db/schema";
 import type { ChatMessage } from "@/lib/types";
 import { cn, getTextFromMessage, sanitizeText } from "@/lib/utils";
@@ -21,6 +21,12 @@ import {
   ToolInput,
   ToolOutput,
 } from "../ai-elements/tool";
+import {
+  answerComponents,
+  CitationSourcesContext,
+  findCitedSources,
+  removeUnfinishedCitations,
+} from "./citation";
 import { useDataStream } from "./data-stream-provider";
 import { DocumentToolResult } from "./document";
 import { DocumentPreview } from "./document-preview";
@@ -29,8 +35,6 @@ import { MessageActions } from "./message-actions";
 import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
 import { Weather } from "./weather";
-
-const CITATION_PATTERN: RegExp = /\[\[(\d+)\]\]/g;
 
 function WaitingText() {
   const { waitingStatus } = useDataStream();
@@ -165,6 +169,10 @@ const PurePreviewMessage = ({
     { isStreaming: false, rendered: false, text: "" }
   ) ?? { isStreaming: false, rendered: false, text: "" };
 
+  const retrievedSources = message.parts.filter(
+    (part) => part.type === "source-url"
+  );
+
   const parts = message.parts?.map((part, index) => {
     const { type } = part;
     const key = `message-${message.id}-part-${index}`;
@@ -193,7 +201,15 @@ const PurePreviewMessage = ({
           data-testid="message-content"
           key={key}
         >
-          <MessageResponse>{sanitizeText(part.text)}</MessageResponse>
+          {isUser ? (
+            <MessageResponse>{sanitizeText(part.text)}</MessageResponse>
+          ) : (
+            <CitationSourcesContext.Provider value={retrievedSources}>
+              <MessageResponse components={answerComponents}>
+                {removeUnfinishedCitations(sanitizeText(part.text))}
+              </MessageResponse>
+            </CitationSourcesContext.Provider>
+          )}
         </MessageContent>
       );
     }
@@ -353,30 +369,25 @@ const PurePreviewMessage = ({
 
   const joinParts = getTextFromMessage(message);
 
-  const citedIds = new Set(
-    Array.from(joinParts.matchAll(CITATION_PATTERN), (match) => match[1])
-  );
-
-  // Only the pages the answer actually cites, matched by their [[n]] number.
-  const sourceParts = message.parts
-    .filter((part) => part.type === "source-url")
-    .filter((part) => citedIds.has(part.sourceId));
+  // Only the pages the answer actually links to.
+  const sourceParts = findCitedSources(joinParts, retrievedSources);
   const sources = sourceParts.length > 0 && (
     <Sources>
-      <SourcesTrigger count={sourceParts.length}>
+      <SourcesTrigger
+        className="group/sources text-muted-foreground transition-colors hover:text-foreground"
+        count={sourceParts.length}
+      >
         <p className="font-medium">
-          {answerLabels[detectLanguage(joinParts)].sourcesUsed(
-            sourceParts.length
-          )}
+          {answerLabels[UI_LANGUAGE].sourcesUsed(sourceParts.length)}
         </p>
-        <ChevronDownIcon className="h-4 w-4" />
+        <ChevronRightIcon className="size-4 group-data-[state=open]/sources:rotate-90" />
       </SourcesTrigger>
       <SourcesContent>
         {sourceParts.map((part) => (
           <Source
             href={part.url}
             key={part.sourceId}
-            title={`[${part.sourceId}] ${part.title ?? part.url}`}
+            title={part.title ?? part.url}
           />
         ))}
       </SourcesContent>
