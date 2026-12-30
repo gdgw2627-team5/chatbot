@@ -100,6 +100,12 @@ export function decide(questions: Question[], results: TestResult[]): Verdict {
   return { criteria, decision };
 }
 
+// Not a requirement, but a high share means that the app asks needlessly.
+export function describeFollowUps(results: TestResult[]): string {
+  const asking = results.filter(({ checks }) => checks?.asksDetails).length;
+  return `Answers with a follow-up question: ${asking} of ${results.length}`;
+}
+
 export function describeProblems(
   { checks, error }: TestResult,
   { coverage }: Question
@@ -210,6 +216,8 @@ export function formatReport({
       ({ met, name, result }) =>
         `| ${name} | ${result} | ${met ? "yes" : "NO"} |`
     ),
+    "",
+    `${describeFollowUps(results)} (no limit).`,
     "",
     "## Questions",
     "",

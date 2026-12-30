@@ -1,10 +1,10 @@
 import "server-only";
 
 import { embedQuery } from "@/lib/ai/embedding";
+import { searchText } from "@/lib/ai/follow-up";
 import { extractKeywords } from "@/lib/ai/keywords";
 import { getChunksAt, searchChunks } from "@/lib/db/queries";
 import type { ChatMessage } from "@/lib/types";
-import { getTextFromMessage } from "@/lib/utils";
 import { isDevelopmentEnvironment } from "../constants";
 
 type Chunk = Awaited<ReturnType<typeof getChunksAt>>[number];
@@ -87,12 +87,7 @@ function describeError(error: unknown) {
 export async function retrieveSources(
   messages: ChatMessage[]
 ): Promise<Chunk[][]> {
-  const query = messages
-    .filter((message) => message.role === "user")
-    .slice(-2) // Include previous question
-    .map(getTextFromMessage)
-    .join("\n")
-    .trim();
+  const query = searchText(messages);
 
   if (!query) {
     return [];

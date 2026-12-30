@@ -7,15 +7,21 @@ const CHINESE_ONLY =
   /[这哪么吗们为说请问时间对开关过还让从给证费办续应该怎呢吧您你這麼嗎們]/u;
 const LATIN_WORD = /\p{Script=Latin}+/gu;
 
-type DetectedLanguage = "ja" | "ko" | "latin" | "zh";
+// Common in English questions and rare in other languages.
+const ENGLISH_WORD =
+  /\b(the|how|what|when|where|which|why|does|can|should|my|and|with)\b/i;
+
+// latin: some language in Latin letters, probably not English.
+type DetectedLanguage = "en" | "ja" | "ko" | "latin" | "zh";
 
 const RULES: Record<DetectedLanguage, string> = {
+  en: "Write the whole answer in English, even if the user's latest message is only a name in Japanese.",
   ja: "Write the whole answer in Japanese.",
   ko: "Write the whole answer in Korean.",
   // Latin letters are not always English.
   latin:
-    "The user's latest message is not in Japanese, Chinese or Korean. Write the whole answer, headings included, in the language of that message (English if it is in English), even though many sources are in Japanese.",
-  zh: "Write the whole answer in Chinese, not in Japanese, using the same kind of characters (simplified or traditional) as the user's latest message.",
+    "Write the whole answer, headings included, in the language of the user's latest question (English if the question is in English), even though the language of the cited sources may be different.",
+  zh: "Write the whole answer in Chinese, not in Japanese, using the same kind of characters (Simplified or Traditional) as the user's latest question.",
 };
 
 // Returns null when the characters do not settle it: 在留期間更新 can be Chinese
@@ -36,7 +42,7 @@ export function detectLanguage(message: string): DetectedLanguage | null {
     return mostlyEastAsian ? "ja" : null;
   }
   if (latinWords >= 3 || (latinWords > 0 && !EAST_ASIAN.test(message))) {
-    return "latin";
+    return ENGLISH_WORD.test(message) ? "en" : "latin";
   }
   return null;
 }

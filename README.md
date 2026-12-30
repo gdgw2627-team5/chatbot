@@ -108,7 +108,7 @@ Chat models are configured in `web/lib/ai/models.ts`, and requests go through th
 
 To check whether the app is ready to launch, run `pnpm eval:final` from `web/`. It asks the app's model every question in `eval/bear-questions.json` three times, using the production pages, and saves a report with a GO or NO-GO to `eval/results/`. The script cannot tell whether an answer is correct, so read the answers in the report before deciding.
 
-Some questions list facts that an answer must state (`mustMatch`) or must not state (`mustNotMatch`), taken from the pages. Update them when a page changes: for example, the transcript questions expect the notice that certificates are suspended. `eval/wide-questions.json` has 82 more questions in four languages. Run it after changing the search or the prompt: `pnpm eval:models deepseek --questions wide-questions.json`.
+Some questions list facts that an answer must state (`mustMatch`) or must not state (`mustNotMatch`), taken from the pages. Update them when a page changes: for example, the transcript questions expect the notice that certificates are suspended. `eval/wide-questions.json` has 82 more questions in four languages. Run it after changing the search or the prompt: `pnpm eval:models deepseek --questions wide-questions.json`. `eval/follow-up-questions.json` tests answers that differ by school or level, and conversations: `history` holds the earlier messages.
 
 It logs in to the production database as `eval_reader`, which can only read the `chunks` table. Create it with SQL:
 

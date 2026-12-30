@@ -11,17 +11,20 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { generateText } from "ai";
+import { convertToModelMessages, generateText } from "ai";
 import postgres from "postgres";
 import { embedQuery } from "@/lib/ai/embedding";
+import { languageSample, searchText } from "@/lib/ai/follow-up";
 import { extractKeywords } from "@/lib/ai/keywords";
 import { gatewayPrivacy } from "@/lib/ai/models";
 import { systemPrompt } from "@/lib/ai/prompts";
 import { retrieveSources } from "@/lib/ai/retrieval";
 import { searchChunks } from "@/lib/db/queries";
+import type { ChatMessage } from "@/lib/types";
 import { checkAnswer, type Question, type Sources } from "./check-answer";
 import {
   decide,
+  describeFollowUps,
   describeProblems,
   formatReport,
   type TestResult,
@@ -69,14 +72,25 @@ async function checkDatabase(questions: Question[]): Promise<string> {
   }
 }
 
+// The user and the app take turns.
+const conversation = ({
+  history = [],
+  id,
+  question,
+}: Question): ChatMessage[] =>
+  [...history, question].map((text, index) => ({
+    id: `${id}-${index}`,
+    parts: [{ text, type: "text" }],
+    role: index % 2 === 0 ? "user" : "assistant",
+  }));
+
 // retrieveSources returns nothing when the search fails, which would look like
 // a question without sources. Search again directly, where errors are thrown.
-async function findSources({ id, question }: Question): Promise<Sources> {
-  const sources = await retrieveSources([
-    { id, parts: [{ text: question, type: "text" }], role: "user" },
-  ]);
-  if (sources.length === 0 && (await search(question)).length > 0) {
-    throw new Error(`The search failed for ${id}`);
+async function findSources(question: Question): Promise<Sources> {
+  const messages = conversation(question);
+  const sources = await retrieveSources(messages);
+  if (sources.length === 0 && (await search(searchText(messages))).length > 0) {
+    throw new Error(`The search failed for ${question.id}`);
   }
   return sources;
 }
@@ -98,12 +112,16 @@ async function testAnswer(
     seconds: null,
     sourceUrls: sources.map((page) => page[0].sourceUrl),
   };
+  const messages = conversation(question);
   const startedAt = performance.now();
   try {
     const { text } = await generateText({
-      instructions: systemPrompt({ question: question.question, sources }),
+      instructions: systemPrompt({
+        question: languageSample(messages),
+        sources,
+      }),
+      messages: await convertToModelMessages(messages),
       model,
-      prompt: question.question,
       providerOptions: { gateway: gatewayPrivacy },
     });
     return {
@@ -162,6 +180,7 @@ function printSummary(
   for (const { met, name, result } of criteria) {
     console.log(`  ${met ? "ok  " : "FAIL"} ${name}: ${result}`);
   }
+  console.log(`       ${describeFollowUps(results)}`);
   for (const question of questions) {
     for (const result of results) {
       const problems = describeProblems(result, question);
