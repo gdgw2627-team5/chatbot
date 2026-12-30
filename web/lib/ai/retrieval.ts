@@ -1,6 +1,7 @@
 import "server-only";
 
 import { embedQuery } from "@/lib/ai/embedding";
+import { extractKeywords } from "@/lib/ai/keywords";
 import { searchChunks } from "@/lib/db/queries";
 import type { ChatMessage } from "@/lib/types";
 import { getTextFromMessage } from "@/lib/utils";
@@ -54,6 +55,7 @@ export async function retrieveSources(
 
   try {
     const chunks = await searchChunks({
+      keywords: extractKeywords(query),
       queryEmbedding: await embedQuery(query),
     });
     if (isDevelopmentEnvironment) {
@@ -65,6 +67,7 @@ export async function retrieveSources(
         outcome: chunks.length > 0 ? "hit" : "miss",
         results: chunks.map((chunk) => ({
           chunkIndex: chunk.chunkIndex,
+          keywordMatch: chunk.keywordMatch,
           score: Number(chunk.similarity.toFixed(3)),
           url: chunk.sourceUrl,
         })),

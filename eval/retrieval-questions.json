@@ -1,0 +1,475 @@
+[
+  {
+    "id": "registration-term-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "科目登録",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/registration/"
+    ]
+  },
+  {
+    "id": "registration-when-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "科目登録はいつですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/registration/"
+    ]
+  },
+  {
+    "id": "registration-period-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "科目登録の期間を教えてください",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/registration/"
+    ]
+  },
+  {
+    "id": "special-reentry-term-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "みなし再入国許可",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/immigration/procedures/minashisainyukoku_00001.html"
+    ]
+  },
+  {
+    "id": "special-reentry-what-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "みなし再入国許可とは何ですか？",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/immigration/procedures/minashisainyukoku_00001.html"
+    ]
+  },
+  {
+    "id": "pension-deferral-term-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "学生納付特例",
+    "expectedUrls": [
+      "https://www.nenkin.go.jp/service/kokunen/menjo/20150514.html"
+    ]
+  },
+  {
+    "id": "pension-deferral-how-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "学生納付特例を申請するにはどうすればいいですか？",
+    "expectedUrls": [
+      "https://www.nenkin.go.jp/service/kokunen/menjo/20150514.html"
+    ]
+  },
+  {
+    "id": "report-box-where-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "レポートBOXはどこにありますか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/class/"
+    ]
+  },
+  {
+    "id": "report-box-rules-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "理工学術院のレポートBOXにレポートを提出するとき、何に注意すればいいですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/class/"
+    ]
+  },
+  {
+    "id": "stay-extension-term-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "在留期間更新",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/16-3.html"
+    ]
+  },
+  {
+    "id": "side-job-hours-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "留学生は週に何時間までアルバイトできますか？資格外活動許可は必要ですか？",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html"
+    ]
+  },
+  {
+    "id": "minor-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "基幹理工学部の副専攻制度について教えてください",
+    "expectedUrls": [
+      "https://www.fse.sci.waseda.ac.jp/exam/s-major/"
+    ]
+  },
+  {
+    "id": "leave-how-ja",
+    "kind": "topic",
+    "language": "ja",
+    "question": "休学したいです。手続きを教えてください。",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/certificate/"
+    ]
+  },
+  {
+    "id": "gpa-en",
+    "kind": "topic",
+    "language": "en",
+    "question": "How is my GPA calculated?",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/gpa/",
+      "https://www.waseda.jp/fsci/en/students/exam/faq/"
+    ]
+  },
+  {
+    "id": "grade-h-en",
+    "kind": "topic",
+    "language": "en",
+    "question": "I'm a science and engineering student. What does an H grade mean and what should I do?",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/exam/faq/"
+    ]
+  },
+  {
+    "id": "emergency-contact-en",
+    "kind": "topic",
+    "language": "en",
+    "question": "Can the university be my emergency contact when I rent an apartment?",
+    "expectedUrls": [
+      "https://www.waseda.jp/inst/rlc/en/faq/apartment/"
+    ]
+  },
+  {
+    "id": "coe-en",
+    "kind": "topic",
+    "language": "en",
+    "question": "How do I get a Certificate of Eligibility for a student visa, and how long is it valid?",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/"
+    ]
+  },
+  {
+    "id": "pension-deferral-en",
+    "kind": "topic",
+    "language": "en",
+    "question": "Can international students postpone their pension payments while studying?",
+    "expectedUrls": [
+      "https://www.nenkin.go.jp/international/english/japanese-system/nationalpension/np_exemption.html",
+      "https://www.waseda.jp/inst/student/en/support/social_insurance"
+    ]
+  },
+  {
+    "id": "leave-en",
+    "kind": "topic",
+    "language": "en",
+    "question": "How do I apply for a leave of absence?",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/certificate/"
+    ]
+  },
+  {
+    "id": "side-job-hours-ko",
+    "kind": "topic",
+    "language": "ko",
+    "question": "학기 중에 아르바이트를 일주일에 몇 시간까지 할 수 있나요?",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html",
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/"
+    ]
+  },
+  {
+    "id": "registration-term-ko",
+    "kind": "topic",
+    "language": "ko",
+    "question": "科目登録은 언제 하나요?",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/registration/"
+    ]
+  },
+  {
+    "id": "side-job-hours-zh",
+    "kind": "topic",
+    "language": "zh",
+    "question": "留学生每周最多可以打工几个小时？",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html",
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/"
+    ]
+  },
+  {
+    "id": "registration-term-zh",
+    "kind": "topic",
+    "language": "zh",
+    "question": "「科目登録」是什么时候？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/registration/"
+    ]
+  },
+  {
+    "id": "passport-renewal-en",
+    "kind": "unanswerable",
+    "language": "en",
+    "question": "How do I renew my passport?",
+    "expectedUrls": []
+  },
+  {
+    "id": "driving-licence-ja",
+    "kind": "unanswerable",
+    "language": "ja",
+    "question": "外国の運転免許を日本の免許に切り替えるにはどうすればいいですか？",
+    "expectedUrls": []
+  },
+  {
+    "id": "term-lost-property",
+    "kind": "term",
+    "language": "ja",
+    "question": "遺失物コーナーはどこですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/life/"
+    ]
+  },
+  {
+    "id": "term-relief-registration",
+    "kind": "term",
+    "language": "ja",
+    "question": "救済登録期間とは何ですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/registration/"
+    ]
+  },
+  {
+    "id": "term-deferred-payment",
+    "kind": "term",
+    "language": "ja",
+    "question": "延納手続をしたいです",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/tuition/"
+    ]
+  },
+  {
+    "id": "term-reentry-certificate",
+    "kind": "term",
+    "language": "ja",
+    "question": "再入国許可期限証明願とは何ですか？",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/immigration/procedures/16-5.html"
+    ]
+  },
+  {
+    "id": "term-blanket-permission",
+    "kind": "term",
+    "language": "ja",
+    "question": "包括許可と個別許可の違いは何ですか？",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/16-8.html",
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html"
+    ]
+  },
+  {
+    "id": "term-return-permit",
+    "kind": "term",
+    "language": "ja",
+    "question": "登校許可証明書は必要ですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/class/"
+    ]
+  },
+  {
+    "id": "term-student-discount",
+    "kind": "term",
+    "language": "ja",
+    "question": "学割証はどこで発行できますか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/certificate/"
+    ]
+  },
+  {
+    "id": "term-career-advisor",
+    "kind": "term",
+    "language": "ja",
+    "question": "学生キャリアアドバイザーに相談したいです",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/career/"
+    ]
+  },
+  {
+    "id": "term-special-toeic",
+    "kind": "term",
+    "language": "ja",
+    "question": "特別受講制度について教えてください",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/exam/"
+    ]
+  },
+  {
+    "id": "term-harassment",
+    "kind": "term",
+    "language": "ja",
+    "question": "ハラスメント防止委員会の連絡先は？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/counter/"
+    ]
+  },
+  {
+    "id": "term-writing-center",
+    "kind": "term",
+    "language": "ja",
+    "question": "ライティングセンターとは何ですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/counter/"
+    ]
+  },
+  {
+    "id": "term-postal-order",
+    "kind": "term",
+    "language": "en",
+    "question": "Where do I get a 定額小為替?",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2023/05/01/certificate_request/"
+    ]
+  },
+  {
+    "id": "term-commute-certificate",
+    "kind": "term",
+    "language": "ja",
+    "question": "実習用通学証明書とは何ですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/faq/life/"
+    ]
+  },
+  {
+    "id": "term-payment-grace",
+    "kind": "term",
+    "language": "ja",
+    "question": "納付猶予とは何ですか？",
+    "expectedUrls": [
+      "https://www.nenkin.go.jp/service/kokunen/menjo/20150514.html"
+    ]
+  },
+  {
+    "id": "term-special-period",
+    "kind": "term",
+    "language": "ja",
+    "question": "特例期間とは何ですか？",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/16-3.html"
+    ]
+  },
+  {
+    "id": "term-credit-status",
+    "kind": "term",
+    "language": "ja",
+    "question": "単位取得状況照会はどこで見られますか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/counter/",
+      "https://www.waseda.jp/fsci/students/faq/"
+    ]
+  },
+  {
+    "id": "term-ed-card",
+    "kind": "term",
+    "language": "ja",
+    "question": "再入国EDカードの書き方を教えてください",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/immigration/procedures/minashisainyukoku_00001.html"
+    ]
+  },
+  {
+    "id": "term-loan-exemption",
+    "kind": "term",
+    "language": "ja",
+    "question": "返還免除制度はありますか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/faq/tuition/",
+      "https://www.waseda.jp/fsci/students/tuition/"
+    ]
+  },
+  {
+    "id": "term-job-recommendation",
+    "kind": "term",
+    "language": "ja",
+    "question": "就職推薦状はどうやってもらえますか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/career/",
+      "https://www.waseda.jp/fsci/students/faq/life/"
+    ]
+  },
+  {
+    "id": "term-recommended-os",
+    "kind": "term",
+    "language": "ja",
+    "question": "ノートパソコンの推奨OSは何ですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/admissions_us/procedure/"
+    ]
+  },
+  {
+    "id": "term-guard-room",
+    "kind": "term",
+    "language": "ja",
+    "question": "警手室はどこですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/access/"
+    ]
+  },
+  {
+    "id": "term-d-group",
+    "kind": "term",
+    "language": "ja",
+    "question": "D群科目とは何ですか？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/career/",
+      "https://www.waseda.jp/fsci/students/life/"
+    ]
+  },
+  {
+    "id": "term-cfn",
+    "kind": "term",
+    "language": "en",
+    "question": "What is CFN?",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/faq/international_student/"
+    ]
+  },
+  {
+    "id": "term-wgg",
+    "kind": "term",
+    "language": "en",
+    "question": "What is WGG?",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/faq/other/"
+    ]
+  },
+  {
+    "id": "term-ems",
+    "kind": "term",
+    "language": "en",
+    "question": "Can my certificate be sent by EMS?",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2023/05/01/certificate_request/"
+    ]
+  },
+  {
+    "id": "term-lost-property-zh",
+    "kind": "term",
+    "language": "zh",
+    "question": "「遺失物コーナー」在哪里？",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/life/"
+    ]
+  },
+  {
+    "id": "term-student-discount-ko",
+    "kind": "term",
+    "language": "ko",
+    "question": "学割証은 어디에서 받나요?",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/certificate/"
+    ]
+  }
+]
