@@ -106,6 +106,10 @@ See [`ingest/README.md`](ingest/README.md) for more on ingestion, including the 
 
 Chat models are configured in `web/lib/ai/models.ts`, and requests go through the Vercel AI Gateway. To compare the models on the test questions, run `pnpm eval:models` from `web/` (it needs the sample data).
 
+### Search
+
+Search combines vector similarity with exact matches of the question's Japanese terms and acronyms (`searchChunks` in `web/lib/db/queries.ts`). To compare it with vector search alone, run `pnpm eval:retrieval` from `web/`. It needs the official pages, not the sample data: see [`ingest/README.md`](ingest/README.md).
+
 ## Data sources and licensing
 
 Each source is tagged in the index with its reuse terms:

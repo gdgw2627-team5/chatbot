@@ -579,33 +579,102 @@ export async function getStreamIdsByChatId({ chatId }: { chatId: string }) {
   }
 }
 
+// How many chunks each search contributes before the two are merged.
+const SEARCH_CANDIDATES = 20;
+// The usual constant for reciprocal rank fusion. A higher value makes the exact
+// position in each list matter less.
+const RANK_OFFSET = 60;
+
+// Hybrid search: chunks close to the question's embedding, merged with chunks
+// that contain its keywords. Without keywords it is a plain vector search.
 export async function searchChunks({
+  keywords,
   limit = 5,
   minSimilarity = 0.5,
   queryEmbedding,
 }: {
+  keywords: string[];
   limit?: number;
   minSimilarity?: number;
   queryEmbedding: number[];
 }) {
   const distance = cosineDistance(chunk.embedding, queryEmbedding);
   const similarity = sql<number>`1 - (${distance})`;
+  const columns = {
+    chunkIndex: chunk.chunkIndex,
+    content: chunk.content,
+    id: chunk.id,
+    licenseTag: chunk.licenseTag,
+    similarity,
+    sourceUpdatedAt: chunk.sourceUpdatedAt,
+    sourceUrl: chunk.sourceUrl,
+    title: chunk.title,
+  };
 
-  try {
-    return await db
-      .select({
-        chunkIndex: chunk.chunkIndex,
-        content: chunk.content,
-        licenseTag: chunk.licenseTag,
-        similarity,
-        sourceUpdatedAt: chunk.sourceUpdatedAt,
-        sourceUrl: chunk.sourceUrl,
-        title: chunk.title,
-      })
+  const searchByVector = () =>
+    db
+      .select(columns)
       .from(chunk)
       .where(gt(similarity, minSimilarity))
       .orderBy(distance) // .desc(similarity)
-      .limit(limit);
+      .limit(Math.max(limit, SEARCH_CANDIDATES));
+
+  const searchByKeyword = () => {
+    const patterns = sql.join(
+      keywords.map((keyword) => sql`(${`%${keyword}%`}::text)`),
+      sql`, `
+    );
+    // A keyword found in few chunks says more than one found in many. Many
+    // chunks can tie, so the vector distance decides between those.
+    const matches = db
+      .select({
+        id: sql<string>`m.id`.as("match_id"),
+        score: sql<number>`sum(m.weight)`.as("score"),
+      })
+      .from(
+        sql`(
+          select c.id, ln((select count(*) from ${chunk})::float8
+            / count(*) over (partition by k.pattern)) as weight
+          from (values ${patterns}) as k(pattern)
+          join ${chunk} as c on c.content like k.pattern
+        ) as m`
+      )
+      .groupBy(sql`m.id`)
+      .as("matches");
+    return db
+      .select(columns)
+      .from(chunk)
+      .innerJoin(matches, eq(chunk.id, matches.id))
+      .where(gt(similarity, minSimilarity))
+      .orderBy(desc(matches.score), distance)
+      .limit(SEARCH_CANDIDATES);
+  };
+
+  try {
+    const [vectorResults, keywordResults] = await Promise.all([
+      searchByVector(),
+      keywords.length > 0 ? searchByKeyword() : [],
+    ]);
+
+    // Reciprocal rank fusion. It compares positions, not scores, because the
+    // two searches score on different scales.
+    const merged = new Map<
+      string,
+      (typeof vectorResults)[number] & { keywordMatch: boolean; score: number }
+    >();
+    for (const results of [vectorResults, keywordResults]) {
+      for (const [index, result] of results.entries()) {
+        const existing = merged.get(result.id);
+        merged.set(result.id, {
+          ...result,
+          keywordMatch: results === keywordResults,
+          score: (existing?.score ?? 0) + 1 / (RANK_OFFSET + index + 1),
+        });
+      }
+    }
+    return [...merged.values()]
+      .sort((a, b) => b.score - a.score || b.similarity - a.similarity)
+      .slice(0, limit);
   } catch (error) {
     throw new ChatbotError("bad_request:database", { cause: error });
   }
