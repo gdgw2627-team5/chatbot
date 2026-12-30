@@ -1,4 +1,8 @@
-import { answerLabels, type Language } from "@/lib/ai/answer-labels";
+import {
+  answerLabels,
+  type Language,
+  withoutRelatedPages,
+} from "@/lib/ai/answer-labels";
 import type { retrieveSources } from "@/lib/ai/retrieval";
 import { longestCopy } from "./longest-copy";
 
@@ -6,6 +10,8 @@ export type Question = {
   id: string;
   language: Language;
   question: string;
+  // The messages before the question, oldest first, starting with the user's.
+  history?: string[];
   // covered: the pages answer it, so an expected page must be cited.
   // partial: the pages answer part of it. Citing one is fine, and so is "none".
   // none:    no page answers it, so the app must decline or say so.
@@ -25,7 +31,7 @@ export type Checks = {
   searched: boolean | null;
   cited: boolean;
   declined: boolean;
-  // Has the "Not fully covered" box, which the prompt asks for when the pages
+  // Has the "Missing information" box, which the prompt asks for when the pages
   // lack what was asked. Related facts may follow it.
   saysNotCovered: boolean;
   matchingLanguage: boolean;
@@ -34,6 +40,9 @@ export type Checks = {
   wrongHeadings: string[];
   // Shows the text that the site puts in place of a hidden email address.
   hiddenEmail: boolean;
+  // Ends by asking for the user's school, level or similar. Only counted, because
+  // whether it was needed depends on the sources.
+  asksDetails: boolean;
   // Expected facts that are missing, and wrong statements that were made.
   wrongFacts: string[];
   // The longest passage shared with a link_only page, if it is worth a look.
@@ -59,10 +68,11 @@ const HIDDEN_EMAIL = /\[email\s+protected\]/i;
 // Phrases for "I could not find this". Without one, a short answer that has no
 // link could be made up.
 const NOT_FOUND =
-  /(could ?n[o'’]t|can ?n[o'’]t|unable to|did ?n[o'’]t) (find|locate)|(not|n[o'’]t) (in|covered|available)|見つか|見つけられ|見つけることができ|見当た[らり]|確認でき|載って(い)?(ない|ませ)|記載(が|は)|没有(找到|关于|相关|提供|涵盖|包含)|未能?.{0,20}找到|找不到|查不到|无法.{0,12}找到|찾을 수 없|찾지 못|(내용|정보)[이가] 없|확인(되지|하지 못|할 수 없)|나와 있지 않/i;
+  /(could ?n[o'’]t|can ?n[o'’]t|unable to|did ?n[o'’]t) (find|locate)|(not|n[o'’]t) (in|covered|available)|見つか|見つけられ|見つけることができ|見当た[らり]|確認でき|(載って|書かれて)(い)?(ない|ませ|おら)|記載(が|は)|含まれて(い)?(ない|ませ|おら)|没有?(找到|关于|相关|提供|涵盖|包含)|未能?.{0,20}找到|找不到|查不到|无法.{0,12}找到|찾을 수 없|찾지 못|(내용|정보)[이가] 없|확인(되지|하지 못|할 수 없)|나와 있지 않/i;
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
 
-// The prompt asks for one sentence. Anything much longer is an answer.
+// The prompt asks for one sentence, then links to related pages. Anything much
+// longer is an answer.
 const MAX_DECLINE_LENGTH = 500;
 
 // In units of longestCopy's score, where 1 is about one long sentence (12 words
@@ -142,9 +152,11 @@ export function checkAnswer(
 ): Checks {
   const pageUrls = sources.map((page) => page[0].sourceUrl);
   const answerUrls = findUrls(answer);
-  // A page's own text can contain URLs, and answers may repeat those.
+  // A page's own text and earlier messages can contain URLs, and answers may
+  // repeat those.
   const allowedUrls = new Set([
     ...pageUrls,
+    ...findUrls((question.history ?? []).join("\n")),
     ...findUrls(
       sources
         .flat()
@@ -153,16 +165,17 @@ export function checkAnswer(
     ),
   ]);
 
+  const mainText = withoutRelatedPages(answer);
   const cited = question.expectedUrls.some((url) =>
-    answer.includes(`](${url})`)
+    mainText.includes(`](${url})`)
   );
   const declined =
-    answer.trim().length > 0 &&
-    answer.length <= MAX_DECLINE_LENGTH &&
-    answerUrls.length === 0 &&
-    NOT_FOUND.test(answer);
+    mainText.trim().length > 0 &&
+    mainText.length <= MAX_DECLINE_LENGTH &&
+    findUrls(mainText).length === 0 &&
+    NOT_FOUND.test(mainText);
   const saysNotCovered = answer.includes(
-    `**${answerLabels[question.language].notFullyCovered}**`
+    `**${answerLabels[question.language].missingInfo}**`
   );
   const body = answer.replace(HEADING_LINE, "");
   const wrongFacts = [
@@ -196,6 +209,9 @@ export function checkAnswer(
   }[question.coverage];
 
   return {
+    asksDetails: answer.includes(
+      `**${answerLabels[question.language].askDetails}`
+    ),
     cited,
     copiedPassage: copy.tooLong ? copy.passage : null,
     copiedTooMuch,

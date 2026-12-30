@@ -1,0 +1,145 @@
+[
+  {
+    "id": "ask-email-en",
+    "language": "en",
+    "question": "When can new students set up their Waseda email address?",
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"],
+    "mustMatch": ["Narrow this down", "10", "11"]
+  },
+  {
+    "id": "scope-residence-card-en",
+    "language": "en",
+    "question": "How do new students submit a copy of their residence card?",
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"],
+    "mustMatch": ["Residency Check Form", "Science and Engineering|FSE"]
+  },
+  {
+    "id": "ask-ethics-ja",
+    "language": "ja",
+    "question": "修士課程の研究倫理教育はいつまでに受ける必要がありますか？",
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/students/dissertation/"],
+    "mustMatch": ["より詳しいご案内のために", "環境"]
+  },
+  {
+    "id": "no-ask-level-given-en",
+    "language": "en",
+    "question": "I'm starting as an undergraduate in the Faculty of Science and Engineering in September 2026. When can I set up my Waseda email address?",
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"],
+    "mustMatch": ["10"],
+    "mustNotMatch": ["Narrow this down"]
+  },
+  {
+    "id": "no-ask-work-hours-en",
+    "language": "en",
+    "question": "How many hours a week can I work part-time on a student visa?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/",
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html",
+      "https://www.moj.go.jp/isa/applications/procedures/16-8.html"
+    ],
+    "mustMatch": ["28"],
+    "mustNotMatch": ["Narrow this down"]
+  },
+  {
+    "id": "scope-registration-en",
+    "language": "en",
+    "question": "How do I register for courses at Waseda?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/registration/",
+      "https://www.waseda.jp/fsci/en/students/guidance/",
+      "https://www.waseda.jp/fsci/students/registration/"
+    ],
+    "mustMatch": ["Science and Engineering"]
+  },
+  {
+    "id": "scope-leave-ja",
+    "language": "ja",
+    "question": "早稲田大学で休学するにはどうすればいいですか？",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/students/certificate/",
+      "https://www.waseda.jp/fsci/students/faq/other/"
+    ],
+    "mustMatch": ["理工"]
+  },
+  {
+    "id": "scope-commerce-en",
+    "language": "en",
+    "question": "I'm a School of Commerce student. How do I register for courses?",
+    "coverage": "partial",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/registration/",
+      "https://www.waseda.jp/fsci/en/students/guidance/",
+      "https://www.waseda.jp/fsci/students/registration/"
+    ],
+    "mustMatch": ["Commerce"]
+  },
+  {
+    "id": "reply-latin-zh",
+    "language": "zh",
+    "question": "Undergraduate",
+    "history": [
+      "新生什么时候可以设置早稻田邮箱？",
+      "**理工学术院的本科生从9月10日起、研究生从9月11日起可以设置。** [source](https://www.waseda.jp/fsci/en/students/guidance/)\n\n**为了更准确地回答:** 您是本科生还是研究生？"
+    ],
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"],
+    "mustMatch": ["10"]
+  },
+  {
+    "id": "reply-latin-ja",
+    "language": "ja",
+    "question": "SILS",
+    "history": [
+      "新入生はいつからWasedaメールを設定できますか？",
+      "**理工学術院では、学部生は9月10日以降、大学院生は9月11日以降です。** [source](https://www.waseda.jp/fsci/en/students/guidance/)\n\n**より詳しいご案内のために:** 学部生ですか、大学院生ですか？"
+    ],
+    "coverage": "partial",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"]
+  },
+  {
+    "id": "reply-latin-ko",
+    "language": "ko",
+    "question": "Graduate school",
+    "history": [
+      "신입생은 언제부터 와세다 메일을 설정할 수 있나요?",
+      "**이공학술원 학부생은 9월 10일, 대학원생은 9월 11일부터입니다.** [source](https://www.waseda.jp/fsci/en/students/guidance/)\n\n**더 정확한 안내를 위해:** 학부생인가요, 대학원생인가요?"
+    ],
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"],
+    "mustMatch": ["11"]
+  },
+  {
+    "id": "reply-kanji-en",
+    "language": "en",
+    "question": "基幹理工学部",
+    "history": [
+      "When can new students set up their Waseda email address?",
+      "**In the Faculty of Science and Engineering, undergraduates from 10 September and graduate students from 11 September.** [source](https://www.waseda.jp/fsci/en/students/guidance/)\n\n**Narrow this down:** Which school are you in, and are you an undergraduate or a graduate student?"
+    ],
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"],
+    "mustMatch": ["10"]
+  },
+  {
+    "id": "reply-twice-en",
+    "language": "en",
+    "question": "Graduate",
+    "history": [
+      "When can new students set up their Waseda email address?",
+      "**In the Faculty of Science and Engineering, undergraduates from 10 September and graduate students from 11 September.** [source](https://www.waseda.jp/fsci/en/students/guidance/)\n\n**Narrow this down:** Which school are you in, and are you an undergraduate or a graduate student?",
+      "Science and Engineering",
+      "**In Science and Engineering it is 10 September for undergraduates and 11 September for graduate students.** [source](https://www.waseda.jp/fsci/en/students/guidance/)\n\n**Narrow this down:** Are you an undergraduate or a graduate student?"
+    ],
+    "coverage": "covered",
+    "expectedUrls": ["https://www.waseda.jp/fsci/en/students/guidance/"],
+    "mustMatch": ["11"],
+    "mustNotMatch": ["Narrow this down"]
+  }
+]

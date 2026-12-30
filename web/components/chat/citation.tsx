@@ -2,6 +2,7 @@
 
 import type { SourceUrlUIPart } from "ai";
 import { type ComponentProps, createContext, useContext } from "react";
+import { withoutRelatedPages } from "@/lib/ai/answer-labels";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import {
@@ -35,12 +36,15 @@ export function removeUnfinishedCitations(text: string): string {
   return text.replace(UNFINISHED_CITATION, "");
 }
 
+// The pages the answer is based on, so not those it only lists as related.
 export function findCitedSources(
   text: string,
   sources: SourceUrlUIPart[]
 ): SourceUrlUIPart[] {
   const cited = new Set(
-    Array.from(text.matchAll(LINK_URL), ([, url]) => comparableUrl(url))
+    Array.from(withoutRelatedPages(text).matchAll(LINK_URL), ([, url]) =>
+      comparableUrl(url)
+    )
   );
   return sources.filter((source) => cited.has(comparableUrl(source.url)));
 }

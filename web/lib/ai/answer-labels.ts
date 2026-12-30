@@ -9,76 +9,95 @@ export type Language = Chunk["language"];
 export const UI_LANGUAGE: Language = "en";
 
 export type AnswerLabels = {
-  beforeYouGo: string;
+  askDetails: string;
   bring: string;
   checkApplies: string;
+  contact: string;
   cost: string;
   deadline: string;
+  keepInMind: string;
   keyFacts: string;
-  notFullyCovered: string;
+  missingInfo: string;
+  relatedPages: string;
   rules: string;
   sourcesUsed: (count: number) => string;
   steps: string;
   where: string;
-  whoToContact: string;
 };
 
 export const answerLabels: Record<Language, AnswerLabels> = {
   en: {
-    beforeYouGo: "Before you go",
+    askDetails: "Narrow this down",
     bring: "Bring",
-    checkApplies: "Check this applies to you",
+    checkApplies: "Make sure this applies to you",
+    contact: "Contact",
     cost: "Cost",
     deadline: "Deadline",
+    keepInMind: "Keep in mind",
     keyFacts: "Key facts",
-    notFullyCovered: "Not fully covered",
+    missingInfo: "Missing information",
+    relatedPages: "Related pages",
     rules: "Rules",
     sourcesUsed: (count) =>
       `Used ${count} ${count === 1 ? "source" : "sources"}`,
     steps: "Steps",
     where: "Where",
-    whoToContact: "Who to contact",
   },
   ja: {
-    beforeYouGo: "事前にご確認ください",
+    askDetails: "より詳しいご案内のために",
     bring: "必要な持ち物",
     checkApplies: "ご自身が対象かご確認ください",
+    contact: "お問い合わせ先",
     cost: "費用",
     deadline: "期限",
+    keepInMind: "注意事項",
     keyFacts: "ポイント",
-    notFullyCovered: "一部の情報しか確認できませんでした",
+    missingInfo: "確認できなかった情報",
+    relatedPages: "関連ページ",
     rules: "条件・ルール",
     sourcesUsed: (count) => `参照した情報源（${count}件）`,
     steps: "手続きの流れ",
     where: "窓口・場所",
-    whoToContact: "お問い合わせ先",
   },
   ko: {
-    beforeYouGo: "방문 전 확인 사항",
+    askDetails: "더 정확한 안내를 위해",
     bring: "준비물",
     checkApplies: "본인에게 해당되는지 확인하세요",
+    contact: "문의처",
     cost: "비용",
     deadline: "기한",
+    keepInMind: "유의 사항",
     keyFacts: "주요 내용",
-    notFullyCovered: "일부 정보만 확인되었습니다",
+    missingInfo: "확인되지 않은 정보",
+    relatedPages: "관련 페이지",
     rules: "조건 및 규정",
     sourcesUsed: (count) => `참고한 출처 ${count}개`,
     steps: "진행 순서",
     where: "접수처",
-    whoToContact: "문의처",
   },
   zh: {
-    beforeYouGo: "办理前请确认",
+    askDetails: "为了更准确地回答",
     bring: "所需材料",
     checkApplies: "请确认是否适用于您的情况",
+    contact: "咨询窗口",
     cost: "费用",
     deadline: "期限",
+    keepInMind: "注意事项",
     keyFacts: "要点",
-    notFullyCovered: "仅找到部分信息",
+    missingInfo: "未找到的信息",
+    relatedPages: "相关页面",
     rules: "条件与规定",
     sourcesUsed: (count) => `已参考 ${count} 个来源`,
     steps: "办理流程",
     where: "办理地点",
-    whoToContact: "咨询窗口",
   },
 };
+
+// The text before the list of related pages. Those links only point to further
+// reading, so they do not count as sources of the answer.
+export function withoutRelatedPages(answer: string): string {
+  return Object.values(answerLabels).reduce(
+    (text, { relatedPages }) => text.split(`**${relatedPages}`)[0],
+    answer
+  );
+}
