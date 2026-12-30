@@ -106,6 +106,21 @@ See [`ingest/README.md`](ingest/README.md) for more on ingestion, including the 
 
 Chat models are configured in `web/lib/ai/models.ts`, and requests go through the Vercel AI Gateway. To compare the models on the test questions, run `pnpm eval:models` from `web/` (it needs the sample data).
 
+To check whether the app is ready to launch, run `pnpm eval:final` from `web/`. It asks the app's model every question in `eval/bear-questions.json` three times, using the production pages, and saves a report with a GO or NO-GO to `eval/results/`. The script cannot tell whether an answer is correct, so read the answers in the report before deciding.
+
+Some questions list facts that an answer must state (`mustMatch`) or must not state (`mustNotMatch`), taken from the pages. Update them when a page changes: for example, the transcript questions expect the notice that certificates are suspended. `eval/wide-questions.json` has 82 more questions in four languages. Run it after changing the search or the prompt: `pnpm eval:models deepseek --questions wide-questions.json`.
+
+It logs in to the production database as `eval_reader`, which can only read the `chunks` table. Create it with SQL:
+
+```sql
+CREATE ROLE eval_reader LOGIN PASSWORD '<long random password>';
+ALTER ROLE eval_reader SET default_transaction_read_only = on;
+GRANT USAGE ON SCHEMA public TO eval_reader;
+GRANT SELECT ON public.chunks TO eval_reader;
+```
+
+Then create `web/.env.eval.local` with one line, and never commit it: `POSTGRES_URL=<production URL with eval_reader and its password>`.
+
 ### Search
 
 Search combines vector similarity with exact matches of the question's Japanese terms and acronyms (`searchChunks` in `web/lib/db/queries.ts`). To compare it with vector search alone, run `pnpm eval:retrieval` from `web/`. It needs the official pages, not the sample data: see [`ingest/README.md`](ingest/README.md).

@@ -16,6 +16,7 @@
     "db:pull": "drizzle-kit pull",
     "db:check": "drizzle-kit check",
     "db:up": "drizzle-kit up",
+    "eval:final": "tsx --env-file=.env.local --env-file=.env.eval.local --conditions=react-server scripts/evaluate-models.ts deepseek --questions bear-questions.json",
     "eval:models": "tsx --env-file=.env.local --conditions=react-server scripts/evaluate-models.ts",
     "eval:quotes": "tsx --env-file=.env.local --conditions=react-server scripts/check-quotes.ts",
     "eval:retrieval": "tsx --env-file=.env.local --conditions=react-server scripts/evaluate-retrieval.ts",

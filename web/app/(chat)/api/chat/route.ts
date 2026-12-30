@@ -39,7 +39,11 @@ import type { DBMessage } from "@/lib/db/schema";
 import { ChatbotError } from "@/lib/errors";
 import { checkIpRateLimit } from "@/lib/ratelimit";
 import type { ChatMessage, WaitingStatusData } from "@/lib/types";
-import { convertToUIMessages, generateUUID } from "@/lib/utils";
+import {
+  convertToUIMessages,
+  generateUUID,
+  getTextFromMessage,
+} from "@/lib/utils";
 import { type PostRequestBody, postRequestBodySchema } from "./schema";
 
 export const maxDuration = 60;
@@ -190,6 +194,13 @@ export async function POST(request: Request) {
     const capabilities = modelCapabilities[chatModel];
     const isReasoningModel = capabilities?.reasoning === true;
 
+    const latestUserMessage = uiMessages.findLast(
+      ({ role }) => role === "user"
+    );
+    const question = latestUserMessage
+      ? getTextFromMessage(latestUserMessage)
+      : "";
+
     const modelMessages = await convertToModelMessages(uiMessages);
 
     const stream = createUIMessageStream({
@@ -268,7 +279,7 @@ export async function POST(request: Request) {
         };
 
         const result = streamText({
-          instructions: systemPrompt({ sources }),
+          instructions: systemPrompt({ question, sources }),
           messages: modelMessages,
           model: getLanguageModel(chatModel),
           onAbort() {
