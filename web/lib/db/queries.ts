@@ -11,6 +11,7 @@ import {
   gte,
   inArray,
   lt,
+  or,
   type SQL,
   sql,
 } from "drizzle-orm";
@@ -675,6 +676,39 @@ export async function searchChunks({
     return [...merged.values()]
       .sort((a, b) => b.score - a.score || b.similarity - a.similarity)
       .slice(0, limit);
+  } catch (error) {
+    throw new ChatbotError("bad_request:database", { cause: error });
+  }
+}
+
+// Chunks by their position in a page. Positions that do not exist are ignored.
+export async function getChunksAt(
+  positions: { chunkIndex: number; sourceUrl: string }[]
+) {
+  if (positions.length === 0) {
+    return [];
+  }
+  try {
+    return await db
+      .select({
+        chunkIndex: chunk.chunkIndex,
+        content: chunk.content,
+        licenseTag: chunk.licenseTag,
+        sourceUpdatedAt: chunk.sourceUpdatedAt,
+        sourceUrl: chunk.sourceUrl,
+        title: chunk.title,
+      })
+      .from(chunk)
+      .where(
+        or(
+          ...positions.map(({ chunkIndex, sourceUrl }) =>
+            and(
+              eq(chunk.sourceUrl, sourceUrl),
+              eq(chunk.chunkIndex, chunkIndex)
+            )
+          )
+        )
+      );
   } catch (error) {
     throw new ChatbotError("bad_request:database", { cause: error });
   }

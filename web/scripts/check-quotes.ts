@@ -69,7 +69,7 @@ async function testAnswer(
 
   try {
     const { text } = await generateText({
-      instructions: systemPrompt({ sources }),
+      instructions: systemPrompt({ question: question.question, sources }),
       model,
       prompt: question.question,
     });

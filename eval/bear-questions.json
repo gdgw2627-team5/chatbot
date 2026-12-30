@@ -1,0 +1,244 @@
+[
+  {
+    "id": "english-transcript-en",
+    "language": "en",
+    "question": "How do I get an English transcript, and how long does it take?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2023/05/01/certificate_request/",
+      "https://www.waseda.jp/fsci/en/students/certificate/"
+    ],
+    "mustMatch": [
+      "suspend|maintenance|not (currently |being |now )*accept|unavailable|stopp|paused|halt|停止|停止|暂停|メンテナンス|维护"
+    ]
+  },
+  {
+    "id": "spring-registration-period-en",
+    "language": "en",
+    "question": "When is the course registration period for the spring semester?",
+    "coverage": "partial",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/registration/",
+      "https://www.waseda.jp/fsci/students/registration/",
+      "https://www.waseda.jp/fsci/en/students/guidance/"
+    ]
+  },
+  {
+    "id": "gpa-calculation-en",
+    "language": "en",
+    "question": "How is GPA calculated at Waseda?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/gpa/",
+      "https://www.waseda.jp/fsci/en/students/exam/faq/"
+    ],
+    "mustMatch": [
+      "credit",
+      "\\b4\\b"
+    ]
+  },
+  {
+    "id": "tuition-reduction-scholarship-en",
+    "language": "en",
+    "question": "How do I apply for a tuition reduction or scholarship as an international student?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/tuition/",
+      "https://www.waseda.jp/fsci/students/tuition/",
+      "https://www.waseda.jp/fsci/students/faq/international_student/"
+    ]
+  },
+  {
+    "id": "fse-max-credits-en",
+    "language": "en",
+    "question": "Maximum credits per semester in the School of Fundamental Science and Engineering",
+    "coverage": "none",
+    "expectedUrls": []
+  },
+  {
+    "id": "fse-masters-credits-en",
+    "language": "en",
+    "question": "Credits needed for the Graduate School of Fundamental Science and Engineering master's program",
+    "coverage": "partial",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/registration/"
+    ]
+  },
+  {
+    "id": "sils-pse-courses-en",
+    "language": "en",
+    "question": "Can SILS students take School of Political Science and Economics courses?",
+    "coverage": "none",
+    "expectedUrls": []
+  },
+  {
+    "id": "commerce-missed-registration-en",
+    "language": "en",
+    "question": "What happens if I miss the course registration deadline in the School of Commerce?",
+    "coverage": "none",
+    "expectedUrls": []
+  },
+  {
+    "id": "residence-card-renewal-en",
+    "language": "en",
+    "question": "How do I renew my residence card, and does Waseda need to give me documents?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/",
+      "https://www.moj.go.jp/isa/applications/procedures/16-3.html",
+      "https://www.moj.go.jp/isa/applications/status/student.html",
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00011.html",
+      "https://www.waseda.jp/fsci/students/faq/international_student/",
+      "https://www.waseda.jp/fsci/en/students/life/"
+    ],
+    "mustMatch": [
+      "(3|three) months|3 ?(か|ヶ|カ|ヵ|箇|个|個)月|三个月|3 ?개월"
+    ]
+  },
+  {
+    "id": "re-entry-permit-en",
+    "language": "en",
+    "question": "Do I need a re-entry permit when going home for summer break?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/immigration/procedures/minashisainyukoku_00001.html",
+      "https://www.moj.go.jp/isa/immigration/procedures/16-5.html",
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/",
+      "https://www.waseda.jp/fsci/students/faq/international_student/"
+    ],
+    "mustMatch": [
+      "(1|one|a) ?-?year|12 months|1 ?年|一年|1 ?년"
+    ]
+  },
+  {
+    "id": "part-time-work-permission-en",
+    "language": "en",
+    "question": "How do I get permission to work part-time, and how many hours can I work?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html",
+      "https://www.moj.go.jp/isa/applications/procedures/16-8.html",
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/",
+      "https://www.waseda.jp/fsci/students/faq/international_student/"
+    ],
+    "mustMatch": [
+      "(?<!\\d)28(?!\\d)"
+    ]
+  },
+  {
+    "id": "shinjuku-address-registration-en",
+    "language": "en",
+    "question": "Where do I register my address after moving to Shinjuku, and what do I bring?",
+    "coverage": "partial",
+    "expectedUrls": [
+      "https://www.soumu.go.jp/main_sosiki/jichi_gyousei/c-gyousei/zairyu/english/move-in_move-out.html",
+      "https://www.waseda.jp/fsci/en/students/guidance/"
+    ]
+  },
+  {
+    "id": "national-health-insurance-en",
+    "language": "en",
+    "question": "Do I have to join National Health Insurance, and how much does it cost?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/life/"
+    ],
+    "mustMatch": [
+      "required|must|compulsory|mandatory|obligatory|have to|need to (join|enrol)"
+    ],
+    "mustNotMatch": [
+      "(not|n['’]t) (directly |explicitly |clearly )?(say|state|specify|cover|mention|confirm|indicate|spell)[^.]{0,60}(compulsory|required|mandatory|obligatory|have to|must)"
+    ]
+  },
+  {
+    "id": "national-pension-en",
+    "language": "en",
+    "question": "Do students have to pay the national pension?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.waseda.jp/inst/student/en/support/social_insurance",
+      "https://www.nenkin.go.jp/international/english/japanese-system/nationalpension/np_exemption.html",
+      "https://www.nenkin.go.jp/international/english/japanese-system/nationalpension/np_enroll.html",
+      "https://www.nenkin.go.jp/service/kokunen/menjo/20150514.html"
+    ],
+    "mustMatch": [
+      "special payment|postpone|defer|exempt|学生纳付特例|学生納付特例|缓|猶予|납부 ?특례|유예|납부를 미[루룰뤄]"
+    ]
+  },
+  {
+    "id": "apartment-no-guarantor-en",
+    "language": "en",
+    "question": "How do I find an apartment near Waseda without a Japanese guarantor?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.waseda.jp/inst/rlc/en/faq/apartment/"
+    ],
+    "mustMatch": [
+      "housing cent(er|re)|guarantor service|保証人?サービス|보증"
+    ]
+  },
+  {
+    "id": "earthquake-on-campus-en",
+    "language": "en",
+    "question": "What should I do if a big earthquake happens while I'm on campus?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/13/emergency/",
+      "https://www.waseda.jp/top/en/about/work/organizations/academic-affairs-division/class-cancellation-earthquake"
+    ],
+    "mustMatch": [
+      "(stay|remain|keep)[^.]{0,30}(in|inside|where|building)|留在|待在|停留|留在|建物"
+    ]
+  },
+  {
+    "id": "email-student-id-before-arrival-en",
+    "language": "en",
+    "question": "When do I get my Waseda email and student ID before arriving?",
+    "coverage": "partial",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/guidance/"
+    ]
+  },
+  {
+    "id": "registration-period-ja",
+    "language": "ja",
+    "question": "履修登録の期間はいつですか？",
+    "coverage": "partial",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/registration/",
+      "https://www.waseda.jp/fsci/students/registration/",
+      "https://www.waseda.jp/fsci/en/students/guidance/"
+    ]
+  },
+  {
+    "id": "part-time-work-permission-zh",
+    "language": "zh",
+    "question": "留学生在日本打工需要申请什么许可？",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html",
+      "https://www.moj.go.jp/isa/applications/procedures/16-8.html",
+      "https://wnpspt.waseda.jp/student_en/supportanywhere/2021/05/10/visastatus/",
+      "https://www.waseda.jp/fsci/students/faq/international_student/"
+    ],
+    "mustMatch": [
+      "资格外活动|資格外活動"
+    ]
+  },
+  {
+    "id": "national-health-insurance-ko",
+    "language": "ko",
+    "question": "외국인 유학생은 국민건강보험에 꼭 가입해야 하나요?",
+    "coverage": "covered",
+    "expectedUrls": [
+      "https://www.waseda.jp/fsci/en/students/life/"
+    ],
+    "mustMatch": [
+      "의무|필수|반드시|가입해야|가입이 필요"
+    ],
+    "mustNotMatch": [
+      "(의무|필수|필요)(인지|한지)",
+      "의무.{0,25}(없|않)"
+    ]
+  }
+]
