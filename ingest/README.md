@@ -75,6 +75,47 @@ python ingest.py --allow-remote-db
 
 Read the notes at the top of `sources.yaml` first.
 
+## Weekly run
+
+`.github/workflows/ingest-weekly.yml` ingests `sources.yaml` into the shared
+database every Monday at about 03:17 Japan time. If pages fail, it tries once more
+after 10 minutes.
+
+- **Alert:** if that fails too, it opens the issue "Weekly data ingest failed", or
+  comments on it if it is still open. Close it once a run succeeds.
+- **Run it by hand:** Actions > Weekly data ingest > Run workflow. `dry-run` writes
+  nothing, `store` is the weekly run, and `store and prune` also deletes the pages
+  that are no longer listed.
+- **Pages no longer listed:** the weekly run keeps them and names them in the run
+  summary as "not in the sources file".
+- **Page removed from a site:** if it has its own entry, the run fails every week
+  until you delete that entry.
+- **60 days without repository activity:** GitHub turns the schedule off, and no alert
+  is sent. Turn it back on under Actions > Weekly data ingest.
+
+### Setting it up
+
+The run logs in to the database as `ingest_bot`, which can only reach the `chunks`
+table. Create it with SQL, because roles made in the Neon console get wider rights:
+
+```sql
+CREATE ROLE ingest_bot LOGIN PASSWORD '<long random password>';
+GRANT USAGE ON SCHEMA public TO ingest_bot;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.chunks TO ingest_bot;
+```
+
+Then, in the repository settings, create the environment `ingest-prod`, limit
+it to the `main` branch and add these secrets to it:
+
+| Secret                | Value                                                     |
+| --------------------- | --------------------------------------------------------- |
+| `INGEST_POSTGRES_URL` | The shared database's URL with `ingest_bot` and its password |
+| `AI_GATEWAY_API_KEY`  | A key for the AI Gateway                                  |
+
+To change the password, run `ALTER ROLE ingest_bot PASSWORD '<new password>';` and
+update the secret. If the `chunks` table is ever dropped and created again, repeat the
+last `GRANT`.
+
 ## Sources file
 
 | Field         | Required | Meaning                                                     |

@@ -1,4 +1,5 @@
 import sys
+from functools import partial
 from unittest.mock import Mock
 
 import pytest
@@ -8,7 +9,7 @@ from conftest import DUMMY_DATA
 import config
 import ingest
 import store
-from fetcher import FetchedPage
+from fetcher import FetchedPage, RobotsUnavailable
 from models import Chunk, IngestError, Source
 from sources import load_sources
 
@@ -158,8 +159,14 @@ REMOVED = "https://a.example/removed"
 
 
 @pytest.fixture
-def run_prune(tmp_path, monkeypatch):
-    """Run main() with --prune on a file listing only URL. Returns (exit code, deleted)."""
+def run_prune(run_store):
+    """run_store with --prune."""
+    return partial(run_store, "--prune")
+
+
+@pytest.fixture
+def run_store(tmp_path, monkeypatch):
+    """Run main() on a file listing only URL. Returns (exit code, deleted)."""
 
     def run(*flags, stored, error=None, result_url=URL):
         path = tmp_path / "sources.yaml"
@@ -183,9 +190,7 @@ def run_prune(tmp_path, monkeypatch):
                 ),
             ),
         )
-        monkeypatch.setattr(
-            sys, "argv", ["ingest.py", "--sources", str(path), "--prune", *flags]
-        )
+        monkeypatch.setattr(sys, "argv", ["ingest.py", "--sources", str(path), *flags])
         return ingest.main(), deleted
 
     return run
@@ -220,3 +225,16 @@ def test_prune_on_an_empty_table(run_prune):
 def test_prune_keeps_a_page_just_stored_after_a_redirect(run_prune):
     result = run_prune(stored={URL: 2, REMOVED: 3}, result_url=REMOVED)
     assert result == (0, [])
+
+
+def test_store_lists_unlisted_pages_without_deleting_them(run_store, capsys):
+    assert run_store(stored={URL: 2, REMOVED: 3}) == (0, [])
+    output = capsys.readouterr().out
+    assert f"not in the sources file: 3 chunks  {REMOVED}" in output
+    assert output.count("not in the sources file") == 1
+
+
+def test_skipped_page_fails_the_run_only_with_the_flag(run_store):
+    error = RobotsUnavailable("robots.txt returned HTTP 503")
+    assert run_store(stored={URL: 2}, error=error) == (0, [])
+    assert run_store("--fail-on-skip", stored={URL: 2}, error=error) == (1, [])

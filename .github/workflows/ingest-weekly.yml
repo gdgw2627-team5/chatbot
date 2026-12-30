@@ -1,0 +1,120 @@
+name: Weekly data ingest
+on:
+  schedule:
+    - cron: "17 18 * * 0" # Monday 03:17 in Japan
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do with the pages
+        type: choice
+        options:
+          - dry-run
+          - store
+          - store and prune
+        default: dry-run
+
+permissions: {}
+
+concurrency:
+  group: ingest-weekly
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    # Holds the secrets, and allows the main branch only.
+    environment: ingest-prod
+    outputs:
+      report: ${{ steps.report.outputs.report }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: ingest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Ingest the pages
+        # Shorter than the job's limit, so the report is still written.
+        timeout-minutes: 50
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          MODE: ${{ inputs.mode || 'store' }}
+          POSTGRES_URL: ${{ secrets.INGEST_POSTGRES_URL }}
+          RETRY_DELAY: 10m
+        run: |
+          args=(--allow-remote-db --fail-on-skip)
+          case "$MODE" in
+            dry-run) args+=(--dry-run) ;;
+            "store and prune") args+=(--prune) ;;
+          esac
+
+          run_ingest() {
+            python -u ingest.py "${args[@]}" 2>&1 | tee ingest.log
+          }
+
+          status=0
+          run_ingest || status=$?
+          # 1 means some pages failed, 2 that the setup is wrong.
+          if [ "$status" -eq 1 ]; then
+            echo "Some pages failed. Trying again in $RETRY_DELAY."
+            sleep "$RETRY_DELAY"
+            status=0
+            run_ingest || status=$?
+          fi
+          exit "$status"
+      - name: Write the report
+        id: report
+        if: always()
+        run: |
+          touch ingest.log
+          # Indented, so that Markdown shows the lines as they are.
+          grep -E '^(FAILED|WARNING|error|skipped|stopping|not |nothing to prune|pruned|would prune|[0-9]+ chunks from)' ingest.log |
+            cut -c1-300 | tail -n 150 | sed 's/^/    /' > report.md || true
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          delimiter=$(uuidgen)
+          {
+            echo "report<<$delimiter"
+            cat report.md
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  alert:
+    needs: ingest
+    if: ${{ !cancelled() && needs.ingest.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, or comment on the open one
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.ingest.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: Weekly data ingest failed
+        run: |
+          {
+            echo "The ingest did not finish cleanly: $RUN_URL"
+            echo
+            echo "${REPORT:-    No report. See the run for details.}"
+            echo
+            echo "Close this issue once a run succeeds. See \"Weekly run\" in ingest/README.md."
+          } > body.md
+          number=$(gh issue list --app github-actions --state open --limit 100 \
+            --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --label ingest --body-file body.md
+          fi
