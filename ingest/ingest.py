@@ -165,6 +165,13 @@ def _prune(db_connection: psycopg.Connection, removed: dict[str, int], mode: Run
         print("nothing to prune")
 
 
+def _print_unlisted(db_connection: psycopg.Connection, listed_urls: set[str]):
+    """Name the stored pages that --prune would delete."""
+    for url, count in store.page_counts(db_connection).items():
+        if url not in listed_urls:
+            print(f"not in the sources file: {count} chunks  {url}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -189,6 +196,11 @@ def main() -> int:
         action="store_true",
         help="delete stored pages that are not in the sources file; "
         "with --dry-run, only list them",
+    )
+    parser.add_argument(
+        "--fail-on-skip",
+        action="store_true",
+        help="exit with 1 if robots.txt caused any page to be skipped",
     )
     args = parser.parse_args()
     mode = RunMode.PREVIEW if args.dry_run else RunMode.STORE
@@ -248,13 +260,19 @@ def main() -> int:
             except store.StoreError as error:
                 failed += 1
                 print(f"FAILED:  prune: {error}")
+    elif mode is RunMode.STORE and not failed:
+        try:
+            _print_unlisted(db_connection, used_urls)
+        except store.StoreError as error:
+            failed += 1
+            print(f"FAILED:  listing stored pages: {error}")
     if db_connection is not None:
         db_connection.close()
     print(
         f"\n{total} chunks from {done} sources (mode={mode.name}) / "
         f"{skipped} skipped, {failed} failed"
     )
-    return 1 if failed else 0
+    return 1 if failed or (args.fail_on_skip and skipped) else 0
 
 
 if __name__ == "__main__":
